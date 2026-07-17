@@ -71,12 +71,11 @@
        CSS E FAVICON
        ========================================================================= #}
 
-    {# Arquivo CSS principal
-       url_for() gera a URL correta para arquivos estáticos #}
-    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    {# Arquivo CSS principal #}
+    <link rel="stylesheet" href="/static/style.css">
 
     {# Favicon - ícone que aparece na aba do navegador #}
-    <link rel="icon" type="image/png" href="{{ url_for('static', path='favicon.png') }}">
+    <link rel="icon" type="image/png" href="/static/favicon.png">
 </head>
 <body class="{% block body_class %}{% endblock %}">
     {# =========================================================================
