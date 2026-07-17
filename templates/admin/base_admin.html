@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %}</title>
+    <style>
+        /* =================================================================
+           VARIÁVEIS DE CORES - Edite aqui para mudar o tema do admin
+           ================================================================= */
+        :root {
+            --preto: #0a0a0a;           /* Cor de fundo principal */
+            --preto-claro: #1a1a1a;     /* Fundo de inputs e áreas secundárias */
+            --preto-card: #141414;       /* Fundo dos cards e containers */
+            --dourado: #D4A84B;          /* Cor principal (botões, títulos, destaques) */
+            --dourado-claro: #E8C56D;    /* Cor de hover dos botões */
+            --dourado-escuro: #B8942F;   /* Variação escura do dourado */
+            --cinza: #888;               /* Textos secundários */
+            --cinza-claro: #aaa;         /* Textos mais claros */
+        }
+
+        /* =================================================================
+           RESET CSS - Remove estilos padrão do navegador
+           ================================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--preto);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* =================================================================
+           SIDEBAR - Menu lateral de navegação (lado esquerdo)
+           No mobile, fica escondido e aparece ao clicar no hamburguer
+           ================================================================= */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+            padding: 20px;
+            z-index: 100;
+            border-right: 1px solid rgba(212, 168, 75, 0.2);
+        }
+
+        /* Cabeçalho do sidebar - onde fica a logo */
+        .sidebar-header {
+            color: var(--dourado);
+            font-size: 20px;
+            font-weight: 700;
+            padding: 10px 0 30px;
+            border-bottom: 1px solid rgba(212, 168, 75, 0.3);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Menu de navegação do sidebar */
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--cinza-claro);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            transition: all 0.3s;
+        }
+
+        /* Link ativo ou em hover - fica dourado */
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(212, 168, 75, 0.15);
+            color: var(--dourado);
+        }
+
+        .sidebar-menu svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Rodapé do sidebar - botão de sair */
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            background: rgba(212, 168, 75, 0.1);
+            color: var(--dourado);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border: 1px solid rgba(212, 168, 75, 0.3);
+        }
+
+        .btn-logout:hover {
+            background: rgba(220, 53, 69, 0.8);
+            border-color: #dc3545;
+            color: white;
+        }
+
+        /* =================================================================
+           MAIN CONTENT - Área principal do conteúdo
+           Fica à direita do sidebar no desktop
+           ================================================================= */
+        .main-content {
+            margin-left: 250px;  /* Espaço para o sidebar */
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        /* Cabeçalho da página (título e subtítulo) */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            color: var(--dourado);
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--cinza);
+        }
+
+        /* =================================================================
+           TABELAS - Container e estilos de tabela
+           ================================================================= */
+        .table-container {
+            background: var(--preto-card);
+            border-radius: 12px;
+            border: 1px solid rgba(212, 168, 75, 0.2);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(212, 168, 75, 0.2);
+        }
+
+        .table-header h2 {
+            font-size: 18px;
+            color: var(--dourado);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th {
+            background: rgba(212, 168, 75, 0.1);
+            font-weight: 600;
+            color: var(--dourado);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            color: #ddd;
+        }
+
+        tr:hover {
+            background: rgba(212, 168, 75, 0.05);
+        }
+
+        /* Miniatura de imagem na tabela */
+        .img-thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: var(--preto-claro);
+            border: 1px solid rgba(212, 168, 75, 0.3);
+        }
+
+        /* =================================================================
+           BOTÕES - Estilos de todos os botões do admin
+           ================================================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        /* Botão principal - dourado com texto preto */
+        .btn-primary {
+            background: var(--dourado);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: var(--dourado-claro);
+        }
+
+        /* Botão de sucesso - mesmo estilo do primary */
+        .btn-success {
+            background: var(--dourado);
+            color: #000;
+        }
+
+        .btn-success:hover {
+            background: var(--dourado-claro);
+        }
+
+        /* Botão de perigo - vermelho (usado para excluir) */
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Botão pequeno */
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Botão outline - só borda, sem fundo */
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--dourado);
+            color: var(--dourado);
+        }
+
+        .btn-outline:hover {
+            background: var(--dourado);
+            color: #000;
+        }
+
+        /* Container para botões de ação (editar/excluir) */
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* =================================================================
+           FORMULÁRIOS - Estilos de inputs, labels, etc
+           ================================================================= */
+        .form-container {
+            background: var(--preto-card);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(212, 168, 75, 0.2);
+            max-width: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dourado);
+        }
+
+        /* Inputs, textareas e selects */
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(212, 168, 75, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            background: var(--preto-claro);
+            color: #fff;
+        }
+
+        /* Input em foco - borda dourada */
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--dourado);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 6px;
+            color: var(--cinza);
+            font-size: 12px;
+        }
+
+        /* Linha com 2 campos lado a lado */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Botões do formulário */
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        /* Grupo de checkbox */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        /* =================================================================
+           UPLOAD DE IMAGEM - Área de arrastar/clicar para upload
+           ================================================================= */
+        .image-upload {
+            border: 2px dashed rgba(212, 168, 75, 0.4);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--preto-claro);
+        }
+
+        .image-upload:hover {
+            border-color: var(--dourado);
+            background: rgba(212, 168, 75, 0.05);
+        }
+
+        .image-upload.has-image {
+            padding: 10px;
+        }
+
+        .image-upload img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+        }
+
+        .image-upload p {
+            color: var(--cinza);
+            margin-top: 10px;
+        }
+
+        .image-upload input {
+            display: none;  /* Esconde o input file padrão */
+        }
+
+        /* =================================================================
+           BADGES - Etiquetas de status (Ativo, Inativo, Destaque)
+           ================================================================= */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(212, 168, 75, 0.2);
+            color: var(--dourado);
+        }
+
+        .badge-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        /* =================================================================
+           MOBILE HEADER - Cabeçalho fixo no topo (só aparece no celular)
+           Contém a logo e o botão hambúrguer
+           ================================================================= */
+        .mobile-header {
+            display: none;  /* Escondido por padrão (desktop) */
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--preto-card);
+            border-bottom: 1px solid rgba(212, 168, 75, 0.3);
+            z-index: 101;
+            padding: 0 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-header img {
+            height: 40px;
+            width: 40px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        /* Botão hambúrguer */
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--dourado);
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .menu-toggle svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        /* Overlay escuro que aparece quando o menu está aberto (mobile) */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 99;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* =================================================================
+           RESPONSIVO - Estilos para telas menores (celular/tablet)
+           Aplica quando a largura da tela é menor que 768px
+           ================================================================= */
+        @media (max-width: 768px) {
+            /* Mostra o header mobile */
+            .mobile-header {
+                display: flex;
+            }
+
+            /* Sidebar começa escondido (-280px à esquerda) */
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                width: 280px;
+                transition: left 0.3s ease;
+                z-index: 100;
+            }
+
+            /* Quando ativo, sidebar aparece (left: 0) */
+            .sidebar.active {
+                left: 0;
+            }
+
+            /* Conteúdo ocupa toda a largura */
+            .main-content {
+                margin-left: 0;
+                padding-top: 80px;  /* Espaço para o mobile header */
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            /* Campos lado a lado viram 1 por linha */
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 22px;
+            }
+
+            /* Cabeçalho de tabela vira coluna */
+            .table-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+
+            .table-header .btn {
+                justify-content: center;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            /* Botões de formulário viram coluna */
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                justify-content: center;
+            }
+        }
+
+        /* =================================================================
+           ALERTAS - Mensagens de sucesso ou erro
+           ================================================================= */
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: rgba(212, 168, 75, 0.2);
+            color: var(--dourado);
+            border: 1px solid rgba(212, 168, 75, 0.4);
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(220, 53, 69, 0.4);
+        }
+
+        /* =================================================================
+           PREÇOS - Estilos para exibição de preços
+           ================================================================= */
+        .price {
+            font-weight: 600;
+            color: var(--dourado);
+        }
+
+        /* Preço antigo (riscado) - usado em promoções */
+        .price-old {
+            text-decoration: line-through;
+            color: var(--cinza);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- =================================================================
+         MOBILE HEADER - Só aparece no celular
+         Contém logo pequena e botão hamburger para abrir menu
+         ================================================================= -->
+    <header class="mobile-header">
+        <img src="/static/logo.jpeg" alt="Logo">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            <!-- Ícone de hambúrguer (3 linhas) -->
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- Overlay escuro - aparece quando menu está aberto no mobile -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- =================================================================
+         SIDEBAR - Menu lateral de navegação
+         No desktop: sempre visível à esquerda
+         No mobile: escondido, aparece ao clicar no hambúrguer
+         ================================================================= -->
+    <nav class="sidebar" id="sidebar">
+        <!-- Logo do estabelecimento -->
+        <div class="sidebar-header">
+            <img src="/static/logo.jpeg" alt="Logo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px;">
+        </div>
+
+        <!-- Links de navegação -->
+        <ul class="sidebar-menu">
+            <!-- Categorias - Gerenciar categorias -->
+            <li>
+                <a href="/admin/categorias" class="{% if '/categorias' in request.url.path %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    Categorias
+                </a>
+            </li>
+            <!-- Produtos - Gerenciar produtos -->
+            <li>
+                <a href="/admin/produtos" class="{% if '/produtos' in request.url.path and '/adicionais' not in request.url.path %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    Produtos
+                </a>
+            </li>
+            <!-- Adicionais - Gerenciar itens extras dos produtos -->
+            <li>
+                <a href="/admin/adicionais" class="{% if '/adicionais' in request.url.path %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    Adicionais
+                </a>
+            </li>
+            <!-- Ver Catálogo - Abre o site público em nova aba -->
+            <li>
+                <a href="/" target="_blank">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    Ver Catalogo
+                </a>
+            </li>
+        </ul>
+
+        <!-- Botão de sair (logout) -->
+        <div class="sidebar-footer">
+            <a href="/admin/logout" class="btn-logout">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Sair
+            </a>
+        </div>
+    </nav>
+
+    <!-- =================================================================
+         MAIN CONTENT - Área principal
+         Aqui é onde o conteúdo de cada página é injetado
+         ================================================================= -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Scripts adicionais de cada página -->
+    {% block scripts %}{% endblock %}
+
+    <!-- =================================================================
+         JAVASCRIPT - Funções do menu mobile
+         ================================================================= -->
+    <script>
+        /**
+         * Abre/fecha o menu lateral no mobile
+         * Adiciona/remove a classe 'active' no sidebar e overlay
+         */
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.querySelector('.sidebar-overlay').classList.toggle('active');
+        }
+
+        // Fecha o menu automaticamente ao clicar em um link (só no mobile)
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    toggleSidebar();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

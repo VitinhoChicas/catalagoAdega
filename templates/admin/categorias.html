@@ -1,0 +1,168 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Categorias - Admin{% endblock %}
+
+{% block content %}
+<style>
+    .categorias-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .categorias-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .categoria-card {
+        background: var(--preto-card);
+        border-radius: 12px;
+        border: 1px solid rgba(212, 168, 75, 0.2);
+        overflow: hidden;
+        transition: transform 0.2s, border-color 0.3s;
+    }
+
+    .categoria-card:hover {
+        border-color: var(--dourado);
+        transform: translateY(-2px);
+    }
+
+    .categoria-card-img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        background: var(--preto-claro);
+        display: block;
+    }
+
+    .categoria-card-img-placeholder {
+        width: 100%;
+        height: 150px;
+        background: var(--preto-claro);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--cinza);
+        font-size: 14px;
+    }
+
+    .categoria-card-body {
+        padding: 16px;
+    }
+
+    .categoria-card-nome {
+        font-size: 18px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .categoria-card-info {
+        font-size: 14px;
+        color: var(--cinza);
+        margin-bottom: 16px;
+    }
+
+    .categoria-card-footer {
+        display: flex;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .categoria-card-footer .btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--cinza);
+    }
+
+    .empty-state a {
+        color: var(--dourado);
+    }
+
+    @media (max-width: 480px) {
+        .categorias-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .categorias-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .categorias-header .btn {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1>Categorias</h1>
+    <p>Gerencie as categorias do catalogo</p>
+</div>
+
+<div class="categorias-header">
+    <h2 style="color: var(--dourado);">Todas as Categorias ({{ categorias|length }})</h2>
+    <a href="/admin/categorias/nova" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nova Categoria
+    </a>
+</div>
+
+{% if categorias %}
+<div class="categorias-grid">
+    {% for categoria in categorias %}
+    <div class="categoria-card">
+        {% if categoria.imagem_url %}
+        <img src="{{ categoria.imagem_url }}" class="categoria-card-img" alt="{{ categoria.nome }}">
+        {% else %}
+        <div class="categoria-card-img-placeholder">Sem imagem</div>
+        {% endif %}
+
+        <div class="categoria-card-body">
+            <div class="categoria-card-nome">
+                {{ categoria.nome }}
+                {% if categoria.ativo %}
+                <span class="badge badge-success">Ativo</span>
+                {% else %}
+                <span class="badge badge-warning">Inativo</span>
+                {% endif %}
+            </div>
+
+            <div class="categoria-card-info">
+                {{ categoria.total_produtos }} produto(s)
+            </div>
+
+            <div class="categoria-card-footer">
+                <a href="/admin/categorias/editar/{{ categoria.id }}" class="btn btn-outline btn-sm">Editar</a>
+                <form action="/admin/categorias/excluir/{{ categoria.id }}" method="POST" style="flex:1;display:flex;" onsubmit="return confirm('Tem certeza que deseja excluir esta categoria?')">
+                    <button type="submit" class="btn btn-danger btn-sm" style="flex:1;">Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Nenhuma categoria cadastrada.</p>
+    <p><a href="/admin/categorias/nova">Criar primeira categoria</a></p>
+</div>
+{% endif %}
+{% endblock %}

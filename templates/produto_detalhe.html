@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <article class="produto-detalhe">
+        <!-- ================================================================
+             GALERIA DE IMAGENS DO PRODUTO
+             - Mostra a imagem principal em tamanho grande
+             - Se tiver 2 imagens, mostra miniaturas clicáveis embaixo
+             - O cliente pode alternar entre as fotos clicando nas miniaturas
+             ================================================================ -->
+        <div class="produto-galeria">
+            {% if produto.preco_promocional %}
+            <span class="badge-promo badge-promo-lg">Promoção</span>
+            {% endif %}
+
+            <!-- Imagem principal (grande) -->
+            <div class="produto-imagem-wrapper">
+                <div class="skeleton skeleton-image-lg"></div>
+                {% if produto.imagem_url %}
+                <!--
+                    id="imagemPrincipal" é usado pelo JavaScript para trocar a imagem
+                    data-src é usado pelo lazy loading
+                -->
+                <img
+                    id="imagemPrincipal"
+                    data-src="{{ produto.imagem_url }}"
+                    src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                    alt="{{ produto.nome }}"
+                    class="produto-imagem lazy"
+                    loading="lazy"
+                    decoding="async"
+                >
+                {% else %}
+                <div class="produto-imagem-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                {% endif %}
+            </div>
+
+            <!--
+                MINIATURAS (só aparecem se tiver 2 imagens)
+                - Cada miniatura é clicável e chama a função trocarImagem()
+                - A classe "active" indica qual imagem está sendo exibida
+            -->
+            {% if produto.imagem_url and produto.imagem_url_2 %}
+            <div class="produto-miniaturas">
+                <!-- Miniatura da primeira imagem (começa ativa) -->
+                <img
+                    src="{{ produto.imagem_url }}"
+                    alt="{{ produto.nome }} - Foto 1"
+                    class="miniatura active"
+                    onclick="trocarImagem('{{ produto.imagem_url }}', this)"
+                >
+                <!-- Miniatura da segunda imagem -->
+                <img
+                    src="{{ produto.imagem_url_2 }}"
+                    alt="{{ produto.nome }} - Foto 2"
+                    class="miniatura"
+                    onclick="trocarImagem('{{ produto.imagem_url_2 }}', this)"
+                >
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Info do produto -->
+        <div class="produto-info">
+            <h1 class="produto-titulo">{{ produto.nome }}</h1>
+
+            <div class="produto-preco-wrapper">
+                {% if produto.preco_promocional %}
+                <span class="produto-preco-old">R$ {{ "%.2f"|format(produto.preco) }}</span>
+                <span class="produto-preco">R$ {{ "%.2f"|format(produto.preco_promocional) }}</span>
+                {% else %}
+                <span class="produto-preco">R$ {{ "%.2f"|format(produto.preco) }}</span>
+                {% endif %}
+            </div>
+
+            {% if produto.descricao %}
+            <div class="produto-descricao">
+                <h2>Descrição</h2>
+                <p>{{ produto.descricao }}</p>
+            </div>
+            {% endif %}
+
+            <!--
+                ADICIONAIS DO PRODUTO (EXPANSÍVEL)
+                - Botão que expande para mostrar os adicionais
+                - Cliente pode marcar/desmarcar cada adicional
+                - Mostra contador de adicionais selecionados no botão
+            -->
+            {% if adicionais %}
+            <div class="produto-adicionais">
+                <!-- Botão que expande/recolhe os adicionais -->
+                <button type="button" class="btn-adicionais-toggle" onclick="toggleAdicionais()">
+                    <span class="btn-adicionais-texto">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Adicionais
+                        <span class="adicionais-contador" id="adicionaisContador"></span>
+                    </span>
+                    <svg class="btn-adicionais-seta" id="setaAdicionais" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+
+                <!-- Lista de adicionais (começa escondida) -->
+                <div class="adicionais-conteudo" id="adicionaisConteudo">
+                    <ul class="lista-adicionais">
+                        {% for adicional in adicionais %}
+                        <li class="adicional-item">
+                            <label class="adicional-checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    class="adicional-checkbox"
+                                    data-id="{{ adicional.id }}"
+                                    data-nome="{{ adicional.nome }}"
+                                    data-preco="{{ adicional.preco }}"
+                                    onchange="atualizarContadorAdicionais()"
+                                >
+                                <span class="adicional-nome">{{ adicional.nome }}</span>
+                                {% if adicional.preco > 0 %}
+                                <span class="adicional-preco">+ R$ {{ "%.2f"|format(adicional.preco) }}</span>
+                                {% elif adicional.preco == 0 %}
+                                <span class="adicional-preco adicional-gratis">Grátis</span>
+                                {% endif %}
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            {# ----- Botão Adicionar ao Carrinho -----
+               Adiciona o produto ao carrinho usando JavaScript (localStorage) #}
+            <button
+                type="button"
+                class="btn-adicionar-carrinho"
+                onclick="adicionarAoCarrinho()"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                Adicionar ao Carrinho
+            </button>
+
+            <div class="produto-acoes">
+                <a href="/categoria/{{ produto.categoria_id }}" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Voltar
+                </a>
+
+                {% if whatsapp %}
+                <a href="https://wa.me/{{ whatsapp }}?text=Olá! Tenho interesse no produto: {{ produto.nome }}" class="btn btn-whatsapp" target="_blank" rel="noopener">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                    </svg>
+                    Pedir via WhatsApp
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+</section>
+
+<!--
+    JAVASCRIPT PARA TROCAR IMAGENS
+    Só é carregado se o produto tiver 2 imagens
+-->
+{% if produto.imagem_url_2 %}
+<script>
+/**
+ * Troca a imagem principal quando o usuário clica em uma miniatura
+ *
+ * @param {string} url - URL da nova imagem a ser exibida
+ * @param {HTMLElement} elemento - A miniatura que foi clicada
+ */
+function trocarImagem(url, elemento) {
+    // Busca a imagem principal pelo ID
+    const imgPrincipal = document.getElementById('imagemPrincipal');
+
+    // Atualiza o src da imagem principal
+    imgPrincipal.src = url;
+    imgPrincipal.dataset.src = url;  // Também atualiza data-src para o lazy loading
+
+    // Remove a classe "active" de todas as miniaturas
+    document.querySelectorAll('.miniatura').forEach(m => m.classList.remove('active'));
+
+    // Adiciona a classe "active" na miniatura clicada
+    // Isso mostra a borda destacada na miniatura selecionada
+    elemento.classList.add('active');
+}
+</script>
+{% endif %}
+
+{# JavaScript para adicionais e carrinho #}
+<script>
+/**
+ * Expande ou recolhe a lista de adicionais
+ */
+function toggleAdicionais() {
+    const botao = document.querySelector('.btn-adicionais-toggle');
+    const conteudo = document.getElementById('adicionaisConteudo');
+    const seta = document.getElementById('setaAdicionais');
+
+    if (conteudo && seta && botao) {
+        botao.classList.toggle('aberto');
+        conteudo.classList.toggle('aberto');
+        seta.classList.toggle('rotacionada');
+    }
+}
+
+/**
+ * Atualiza o contador de adicionais selecionados no botão
+ */
+function atualizarContadorAdicionais() {
+    const checkboxes = document.querySelectorAll('.adicional-checkbox:checked');
+    const contador = document.getElementById('adicionaisContador');
+
+    if (contador) {
+        if (checkboxes.length > 0) {
+            contador.textContent = '(' + checkboxes.length + ')';
+            contador.style.display = 'inline';
+        } else {
+            contador.style.display = 'none';
+        }
+    }
+}
+
+/**
+ * Adiciona o produto atual ao carrinho COM os adicionais selecionados
+ * Usa o objeto global Carrinho definido em base.html
+ */
+function adicionarAoCarrinho() {
+    // Coleta os adicionais selecionados
+    const adicionaisSelecionados = [];
+    let totalAdicionais = 0;
+
+    document.querySelectorAll('.adicional-checkbox:checked').forEach(checkbox => {
+        const preco = parseFloat(checkbox.dataset.preco) || 0;
+        adicionaisSelecionados.push({
+            id: parseInt(checkbox.dataset.id),
+            nome: checkbox.dataset.nome,
+            preco: preco
+        });
+        totalAdicionais += preco;
+    });
+
+    // Preço base do produto
+    const precoBase = {{ produto.preco_promocional if produto.preco_promocional else produto.preco }};
+
+    // Dados do produto com adicionais (nome diferente para não conflitar com Jinja2)
+    const itemCarrinho = {
+        id: {{ produto.id }},
+        nome: {{ produto.nome | tojson }},
+        precoBase: precoBase,
+        preco: precoBase + totalAdicionais,
+        imagem: {{ (produto.imagem_url or '') | tojson }},
+        quantidade: 1,
+        adicionais: adicionaisSelecionados
+    };
+
+    // Adiciona ao carrinho usando o objeto global
+    if (window.Carrinho) {
+        Carrinho.adicionar(itemCarrinho);
+    } else {
+        alert('Erro ao adicionar ao carrinho. Recarregue a página.');
+    }
+}
+</script>
+{% endblock %}

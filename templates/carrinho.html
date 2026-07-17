@@ -1,0 +1,214 @@
+{# =============================================================================
+   TEMPLATE: PÁGINA DO CARRINHO DE COMPRAS
+   =============================================================================
+   Exibe os itens adicionados ao carrinho pelo usuário.
+   O carrinho é gerenciado via JavaScript (localStorage).
+
+   O conteúdo é renderizado dinamicamente via JavaScript porque
+   os dados estão no navegador do usuário, não no servidor.
+
+   Herda de: base.html (layout principal)
+   ============================================================================= #}
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <h1 class="page-title">Meu Carrinho</h1>
+
+    {# =========================================================================
+       CONTAINER DO CARRINHO
+       =========================================================================
+       O conteúdo será preenchido via JavaScript #}
+    <div class="carrinho-container" id="carrinhoContainer">
+        {# Loading inicial #}
+        <div class="empty-state" id="carrinhoLoading">
+            <p>Carregando carrinho...</p>
+        </div>
+    </div>
+</section>
+
+{# =========================================================================
+   JAVASCRIPT - RENDERIZAÇÃO DO CARRINHO
+   =========================================================================
+   Este script lê os itens do localStorage e renderiza a interface #}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    renderizarCarrinho();
+});
+
+/**
+ * Renderiza o conteúdo do carrinho na página
+ */
+function renderizarCarrinho() {
+    const container = document.getElementById('carrinhoContainer');
+    const itens = Carrinho.getItens();
+
+    // Se o carrinho estiver vazio
+    if (itens.length === 0) {
+        container.innerHTML = `
+            <div class="carrinho-vazio">
+                <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <h2>Seu carrinho está vazio</h2>
+                <p>Adicione produtos para continuar comprando</p>
+                <a href="/" class="btn btn-primary">Ver Categorias</a>
+            </div>
+        `;
+        return;
+    }
+
+    // Renderiza os itens do carrinho
+    let html = '<div class="carrinho-lista">';
+
+    itens.forEach(item => {
+        const subtotal = (item.preco * item.quantidade).toFixed(2);
+
+        // Monta a lista de adicionais (se houver)
+        let adicionaisHtml = '';
+        if (item.adicionais && item.adicionais.length > 0) {
+            adicionaisHtml = '<div class="carrinho-item-adicionais">';
+            item.adicionais.forEach(ad => {
+                const precoAd = ad.preco > 0 ? `+R$ ${ad.preco.toFixed(2)}` : 'Grátis';
+                adicionaisHtml += `<span class="carrinho-adicional">+ ${ad.nome} (${precoAd})</span>`;
+            });
+            adicionaisHtml += '</div>';
+        }
+
+        // Usa itemId para identificação única (produto + adicionais)
+        const itemId = item.itemId || item.id;
+
+        html += `
+            <div class="carrinho-item" data-id="${itemId}">
+                ${item.imagem
+                    ? `<img src="${item.imagem}" alt="${item.nome}" class="carrinho-item-imagem">`
+                    : `<div class="carrinho-item-sem-imagem">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                       </div>`
+                }
+                <div class="carrinho-item-info">
+                    <h3 class="carrinho-item-nome">${item.nome}</h3>
+                    ${adicionaisHtml}
+                    <span class="carrinho-item-preco">R$ ${subtotal}</span>
+                    <div class="carrinho-item-controles">
+                        <button class="carrinho-qtd-btn" onclick="alterarQuantidade('${itemId}', -1)">−</button>
+                        <span class="carrinho-item-quantidade">${item.quantidade}</span>
+                        <button class="carrinho-qtd-btn" onclick="alterarQuantidade('${itemId}', 1)">+</button>
+                        <button class="carrinho-remover" onclick="removerItem('${itemId}')" title="Remover">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+
+    // Resumo do carrinho
+    const total = Carrinho.getTotal().toFixed(2);
+    html += `
+        <div class="carrinho-resumo">
+            <div class="carrinho-total">
+                <span>Total:</span>
+                <span class="carrinho-total-valor">R$ ${total}</span>
+            </div>
+            <div class="carrinho-acoes">
+                <a href="${gerarLinkWhatsApp()}" class="btn-finalizar" target="_blank" rel="noopener">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                    </svg>
+                    Finalizar pelo WhatsApp
+                </a>
+                <button class="btn-limpar" onclick="limparCarrinho()">Limpar Carrinho</button>
+            </div>
+        </div>
+    `;
+
+    container.innerHTML = html;
+}
+
+/**
+ * Altera a quantidade de um item no carrinho
+ * @param {string} itemId - ID único do item (produto + adicionais)
+ * @param {number} delta - Quantidade a adicionar (pode ser negativo)
+ */
+function alterarQuantidade(itemId, delta) {
+    const itens = Carrinho.getItens();
+    // Converte para string para comparação consistente
+    const item = itens.find(i => String(i.itemId || i.id) === String(itemId));
+
+    if (item) {
+        const novaQuantidade = item.quantidade + delta;
+        Carrinho.atualizarQuantidade(itemId, novaQuantidade);
+        renderizarCarrinho();
+    }
+}
+
+/**
+ * Remove um item do carrinho
+ * @param {string} itemId - ID único do item
+ */
+function removerItem(itemId) {
+    Carrinho.remover(itemId);
+    renderizarCarrinho();
+}
+
+/**
+ * Limpa todo o carrinho
+ */
+function limparCarrinho() {
+    if (confirm('Deseja realmente limpar o carrinho?')) {
+        Carrinho.limpar();
+        renderizarCarrinho();
+    }
+}
+
+/**
+ * Gera o link do WhatsApp com a lista de produtos e adicionais
+ * @returns {string} URL do WhatsApp
+ */
+function gerarLinkWhatsApp() {
+    const itens = Carrinho.getItens();
+    const total = Carrinho.getTotal().toFixed(2);
+
+    // Monta a mensagem
+    let mensagem = 'Olá! Gostaria de fazer um pedido:\n\n';
+
+    itens.forEach(item => {
+        const subtotal = (item.preco * item.quantidade).toFixed(2);
+        mensagem += `• ${item.quantidade}x ${item.nome} - R$ ${subtotal}\n`;
+
+        // Adiciona os adicionais na mensagem (se houver)
+        if (item.adicionais && item.adicionais.length > 0) {
+            item.adicionais.forEach(ad => {
+                const precoAd = ad.preco > 0 ? `+R$ ${ad.preco.toFixed(2)}` : 'Grátis';
+                mensagem += `   ↳ ${ad.nome} (${precoAd})\n`;
+            });
+        }
+    });
+
+    mensagem += `\n*Total: R$ ${total}*`;
+
+    // Número do WhatsApp (configurado no sistema)
+    const whatsapp = '{{ whatsapp or "" }}';
+
+    if (whatsapp) {
+        return `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`;
+    } else {
+        // Se não tiver WhatsApp configurado, apenas codifica a mensagem
+        return `https://wa.me/?text=${encodeURIComponent(mensagem)}`;
+    }
+}
+</script>
+{% endblock %}

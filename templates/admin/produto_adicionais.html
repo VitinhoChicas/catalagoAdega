@@ -1,0 +1,247 @@
+<!--
+==========================================================================
+ADICIONAIS DO PRODUTO - Vincular adicionais a um produto
+==========================================================================
+Esta página permite:
+1. Ativar/desativar adicionais no produto (botão toggle)
+2. Selecionar quais adicionais este produto aceita
+==========================================================================
+-->
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Adicionais - {{ produto.nome }} - Admin{% endblock %}
+
+{% block content %}
+<style>
+    /* Toggle switch estilizado */
+    .toggle-container {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        padding: 20px;
+        background: var(--preto-card);
+        border-radius: 12px;
+        border: 1px solid rgba(212, 168, 75, 0.2);
+    }
+
+    .toggle-label {
+        font-size: 16px;
+        color: #fff;
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 60px;
+        height: 32px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #444;
+        transition: 0.3s;
+        border-radius: 32px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 24px;
+        width: 24px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+        background-color: var(--dourado);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(28px);
+    }
+
+    /* Lista de adicionais */
+    .adicionais-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+    }
+
+    .adicional-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        background: var(--preto-card);
+        border-radius: 8px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .adicional-item:hover {
+        border-color: rgba(212, 168, 75, 0.3);
+    }
+
+    .adicional-item.selected {
+        border-color: var(--dourado);
+        background: rgba(212, 168, 75, 0.1);
+    }
+
+    .adicional-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--dourado);
+    }
+
+    .adicional-info {
+        flex: 1;
+    }
+
+    .adicional-nome {
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .adicional-preco {
+        font-size: 14px;
+        color: var(--dourado);
+        margin-top: 4px;
+    }
+
+    .adicional-preco.desconto {
+        color: #28a745;
+    }
+
+    /* Container dos adicionais (escondido quando desativado) */
+    .adicionais-container {
+        display: none;
+    }
+
+    .adicionais-container.ativo {
+        display: block;
+    }
+
+    .section-title {
+        color: var(--dourado);
+        font-size: 16px;
+        margin-bottom: 16px;
+    }
+
+    .empty-adicionais {
+        text-align: center;
+        padding: 40px;
+        color: var(--cinza);
+        background: var(--preto-card);
+        border-radius: 12px;
+    }
+
+    .empty-adicionais a {
+        color: var(--dourado);
+    }
+
+    @media (max-width: 480px) {
+        .adicionais-list {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1>Adicionais</h1>
+    <p>Gerenciar adicionais do produto: <strong>{{ produto.nome }}</strong></p>
+</div>
+
+<form method="POST" action="/admin/produtos/{{ produto.id }}/adicionais">
+    <!-- Toggle para ativar/desativar adicionais -->
+    <div class="toggle-container">
+        <label class="toggle-switch">
+            <input type="checkbox" name="tem_adicionais" id="temAdicionais"
+                   {% if produto.tem_adicionais %}checked{% endif %}
+                   onchange="toggleAdicionais()">
+            <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label">
+            <strong>Ativar Adicionais</strong><br>
+            <small style="color: var(--cinza);">Quando ativado, o cliente poderá escolher adicionais para este produto</small>
+        </span>
+    </div>
+
+    <!-- Container de adicionais (aparece só quando ativado) -->
+    <div class="adicionais-container {% if produto.tem_adicionais %}ativo{% endif %}" id="adicionaisContainer">
+        <h3 class="section-title">Selecione os adicionais disponíveis para este produto:</h3>
+
+        {% if adicionais %}
+        <div class="adicionais-list">
+            {% for adicional in adicionais %}
+            <label class="adicional-item {% if adicional.id in ids_vinculados %}selected{% endif %}"
+                   onclick="this.classList.toggle('selected')">
+                <input type="checkbox" name="adicionais" value="{{ adicional.id }}"
+                       {% if adicional.id in ids_vinculados %}checked{% endif %}>
+                <div class="adicional-info">
+                    <div class="adicional-nome">{{ adicional.nome }}</div>
+                    <div class="adicional-preco {% if adicional.preco < 0 %}desconto{% endif %}">
+                        {% if adicional.preco > 0 %}
+                            +R$ {{ "%.2f"|format(adicional.preco) }}
+                        {% elif adicional.preco < 0 %}
+                            -R$ {{ "%.2f"|format(adicional.preco|abs) }}
+                        {% else %}
+                            Grátis
+                        {% endif %}
+                    </div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-adicionais">
+            <p>Nenhum adicional cadastrado.</p>
+            <p><a href="/admin/adicionais/novo">Criar adicionais primeiro</a></p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Botões -->
+    <div class="form-actions" style="margin-top: 24px;">
+        <button type="submit" class="btn btn-success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Salvar
+        </button>
+        <a href="/admin/produtos" class="btn btn-outline">Voltar</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    /**
+     * Mostra/esconde a lista de adicionais baseado no toggle
+     */
+    function toggleAdicionais() {
+        const checkbox = document.getElementById('temAdicionais');
+        const container = document.getElementById('adicionaisContainer');
+
+        if (checkbox.checked) {
+            container.classList.add('ativo');
+        } else {
+            container.classList.remove('ativo');
+        }
+    }
+</script>
+{% endblock %}

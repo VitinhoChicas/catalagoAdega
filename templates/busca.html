@@ -1,0 +1,136 @@
+{# =============================================================================
+   TEMPLATE: PÁGINA DE RESULTADOS DE BUSCA
+   =============================================================================
+   Exibe os resultados da busca por produtos.
+   A busca é feita pelo nome do produto.
+
+   Variáveis disponíveis (passadas pelo main.py):
+   - termo: texto que o usuário digitou na busca
+   - produtos: lista de produtos encontrados
+
+   URL de acesso: /buscar?q=termo
+
+   Herda de: base.html (layout principal)
+   ============================================================================= #}
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    {# =========================================================================
+       TÍTULO DA PÁGINA
+       =========================================================================
+       Se tiver termo de busca: mostra "Resultados para "termo""
+       Se não tiver: mostra "Buscar produtos" #}
+    <h1 class="page-title">
+        {% if termo %}
+        Resultados para "{{ termo }}"
+        {% else %}
+        Buscar produtos
+        {% endif %}
+    </h1>
+
+    {# =========================================================================
+       CENÁRIO 1: Tem termo E encontrou produtos
+       =========================================================================
+       Exibe contador de resultados e grid de produtos encontrados #}
+    {% if termo and produtos %}
+
+    {# ----- Contador de Resultados -----
+       Usa filtro |length para contar itens
+       Plural dinâmico: 1 produto / 2 produtos #}
+    <p class="results-count">{{ produtos|length }} produto{{ 's' if produtos|length != 1 else '' }} encontrado{{ 's' if produtos|length != 1 else '' }}</p>
+
+    {# ----- Grid de Produtos ----- #}
+    <div class="grid grid-produtos">
+        {% for produto in produtos %}
+        <article class="card card-produto">
+
+            {# Badge de Promoção (se tiver preço promocional) #}
+            {% if produto.preco_promocional %}
+            <span class="badge-promo">Promoção</span>
+            {% endif %}
+
+            {# ----- Imagem com Lazy Loading -----
+               Mesma estrutura dos outros templates #}
+            <div class="card-image-wrapper">
+                <div class="skeleton skeleton-image"></div>
+                {% if produto.imagem_url %}
+                <img
+                    data-src="{{ produto.imagem_url }}"
+                    src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                    alt="{{ produto.nome }}"
+                    class="card-image lazy"
+                    loading="lazy"
+                    decoding="async"
+                >
+                {% else %}
+                {# Placeholder quando não tem imagem #}
+                <div class="card-image-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                {% endif %}
+            </div>
+
+            {# ----- Informações do Produto ----- #}
+            <div class="card-content">
+                {# Nome da categoria (vem do JOIN no banco) #}
+                <span class="card-categoria">{{ produto.categoria_nome }}</span>
+
+                {# Nome do produto #}
+                <h2 class="card-title">{{ produto.nome }}</h2>
+
+                {# ----- Preços -----
+                   Mostra preço antigo riscado se tiver promoção #}
+                <div class="card-price-wrapper">
+                    {% if produto.preco_promocional %}
+                    <span class="card-price-old">R$ {{ "%.2f"|format(produto.preco) }}</span>
+                    <span class="card-price">R$ {{ "%.2f"|format(produto.preco_promocional) }}</span>
+                    {% else %}
+                    <span class="card-price">R$ {{ "%.2f"|format(produto.preco) }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {# =========================================================================
+       CENÁRIO 2: Tem termo MAS não encontrou produtos
+       =========================================================================
+       Exibe mensagem informando que não encontrou resultados #}
+    {% elif termo %}
+    <div class="empty-state">
+        {# Ícone de lupa com X (não encontrado) #}
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+            <path d="M8 8l6 6"></path>
+            <path d="M14 8l-6 6"></path>
+        </svg>
+        <h2>Nenhum resultado encontrado</h2>
+        <p>Não encontramos produtos para "{{ termo }}"</p>
+        <a href="/" class="btn btn-primary">Ver todas as categorias</a>
+    </div>
+
+    {# =========================================================================
+       CENÁRIO 3: Não tem termo de busca
+       =========================================================================
+       Usuário acessou /buscar sem digitar nada #}
+    {% else %}
+    <div class="empty-state">
+        {# Ícone de lupa #}
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <h2>Digite algo para buscar</h2>
+        <p>Use o campo de busca acima para encontrar produtos</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

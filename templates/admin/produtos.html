@@ -1,0 +1,246 @@
+<!--
+==========================================================================
+PRODUTOS - Listagem de todos os produtos em formato de cards
+==========================================================================
+Esta página exibe todos os produtos cadastrados em cards responsivos.
+Cada card mostra: imagem, nome, badges, categoria, preço e botões de ação.
+
+ESTRUTURA:
+- Header: título + botão "Novo Produto"
+- Grid de cards: layout responsivo que adapta ao tamanho da tela
+- Empty state: mensagem quando não há produtos
+
+COMO FUNCIONA:
+- Herda o layout base do admin (base_admin.html)
+- Recebe a lista 'produtos' do backend (admin.py)
+- Usa Jinja2 para loop e condicionais
+==========================================================================
+-->
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Produtos - Admin{% endblock %}
+
+{% block content %}
+<style>
+    /* =================================================================
+       ESTILOS ESPECÍFICOS DA PÁGINA DE PRODUTOS
+       Estes estilos são exclusivos desta página
+       ================================================================= */
+
+    /* Cabeçalho da página - título e botão novo */
+    .produtos-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    /* Grid de cards - layout responsivo
+       minmax(280px, 1fr) = cada card tem no mínimo 280px
+       auto-fill = preenche automaticamente o espaço disponível */
+    .produtos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    /* Card individual do produto */
+    .produto-card {
+        background: var(--preto-card);
+        border-radius: 12px;
+        border: 1px solid rgba(212, 168, 75, 0.2);
+        overflow: hidden;  /* Garante que a imagem não vaze do card */
+        transition: transform 0.2s, border-color 0.3s;
+    }
+
+    /* Efeito hover no card - sobe levemente e borda fica dourada */
+    .produto-card:hover {
+        border-color: var(--dourado);
+        transform: translateY(-2px);
+    }
+
+    /* Imagem do produto - ocupa toda a largura do card
+       object-fit: cover = preenche o espaço sem distorcer */
+    .produto-card-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: var(--preto-claro);
+        display: block;
+    }
+
+    /* Placeholder quando não tem imagem */
+    .produto-card-img-placeholder {
+        width: 100%;
+        height: 200px;
+        background: var(--preto-claro);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--cinza);
+        font-size: 14px;
+    }
+
+    /* Corpo do card - área com as informações */
+    .produto-card-body {
+        padding: 16px;
+    }
+
+    /* Nome do produto + badges */
+    .produto-card-nome {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;  /* Badges vão para baixo se não couber */
+    }
+
+    /* Nome da categoria */
+    .produto-card-categoria {
+        font-size: 13px;
+        color: var(--cinza);
+        margin-bottom: 12px;
+    }
+
+    /* Área do preço */
+    .produto-card-preco {
+        margin-bottom: 16px;
+    }
+
+    /* Rodapé do card - botões de ação */
+    .produto-card-footer {
+        display: flex;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Botões ocupam espaço igual */
+    .produto-card-footer .btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    /* Estado vazio - quando não há produtos */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--cinza);
+    }
+
+    .empty-state a {
+        color: var(--dourado);
+    }
+
+    /* =================================================================
+       RESPONSIVO - Ajustes para celular (< 480px)
+       ================================================================= */
+    @media (max-width: 480px) {
+        /* Cards em coluna única no celular */
+        .produtos-grid {
+            grid-template-columns: 1fr;
+        }
+
+        /* Header vira coluna */
+        .produtos-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .produtos-header .btn {
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Cabeçalho da página -->
+<div class="page-header">
+    <h1>Produtos</h1>
+    <p>Gerencie os produtos do catalogo</p>
+</div>
+
+<!-- Header com contador e botão novo -->
+<div class="produtos-header">
+    <!-- {{ produtos|length }} = conta quantos produtos tem na lista -->
+    <h2 style="color: var(--dourado);">Todos os Produtos ({{ produtos|length }})</h2>
+    <a href="/admin/produtos/novo" class="btn btn-primary">
+        <!-- Ícone de + (plus) -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Novo Produto
+    </a>
+</div>
+
+<!-- Verifica se tem produtos para mostrar -->
+{% if produtos %}
+<div class="produtos-grid">
+    <!-- Loop por cada produto -->
+    {% for produto in produtos %}
+    <div class="produto-card">
+        <!-- Imagem do produto (ou placeholder se não tiver) -->
+        {% if produto.imagem_url %}
+        <img src="{{ produto.imagem_url }}" class="produto-card-img" alt="{{ produto.nome }}">
+        {% else %}
+        <div class="produto-card-img-placeholder">Sem imagem</div>
+        {% endif %}
+
+        <div class="produto-card-body">
+            <!-- Nome + Badges de status -->
+            <div class="produto-card-nome">
+                {{ produto.nome }}
+                <!-- Badge de destaque (se marcado) -->
+                {% if produto.destaque %}
+                <span class="badge badge-warning">Destaque</span>
+                {% endif %}
+                <!-- Badge de ativo/inativo -->
+                {% if produto.ativo %}
+                <span class="badge badge-success">Ativo</span>
+                {% else %}
+                <span class="badge badge-warning">Inativo</span>
+                {% endif %}
+            </div>
+
+            <!-- Categoria do produto -->
+            <div class="produto-card-categoria">{{ produto.categoria_nome }}</div>
+
+            <!-- Preço (com suporte a promoção) -->
+            <div class="produto-card-preco">
+                {% if produto.preco_promocional %}
+                <!-- Se tem promoção: mostra preço antigo riscado + novo -->
+                <span class="price-old">R$ {{ "%.2f"|format(produto.preco) }}</span>
+                <span class="price" style="margin-left: 8px;">R$ {{ "%.2f"|format(produto.preco_promocional) }}</span>
+                {% else %}
+                <!-- Preço normal -->
+                <span class="price">R$ {{ "%.2f"|format(produto.preco) }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Botões de ação -->
+            <div class="produto-card-footer" style="flex-wrap: wrap;">
+                <a href="/admin/produtos/editar/{{ produto.id }}" class="btn btn-outline btn-sm">Editar</a>
+                <a href="/admin/produtos/{{ produto.id }}/adicionais" class="btn btn-primary btn-sm" style="{% if produto.tem_adicionais %}background: var(--dourado);{% else %}background: #555; border-color: #555;{% endif %}">
+                    + Adicionais
+                </a>
+                <!-- Form para excluir (usa POST por segurança) -->
+                <form action="/admin/produtos/excluir/{{ produto.id }}" method="POST" style="width:100%;display:flex;margin-top:8px;" onsubmit="return confirm('Tem certeza que deseja excluir este produto?')">
+                    <button type="submit" class="btn btn-danger btn-sm" style="flex:1;">Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Mensagem quando não tem produtos -->
+<div class="empty-state">
+    <p>Nenhum produto cadastrado.</p>
+    <p><a href="/admin/produtos/novo">Criar primeiro produto</a></p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,460 @@
+{# =============================================================================
+   TEMPLATE BASE - LAYOUT PRINCIPAL DO CATÁLOGO
+   =============================================================================
+   Este arquivo é o "esqueleto" de todas as páginas.
+   Os outros templates (index.html, produtos.html, etc.) herdam dele.
+
+   Como funciona a herança de templates (Jinja2):
+   1. Este arquivo define a estrutura completa da página
+   2. Os blocos {% block nome %}{% endblock %} são "buracos" para preencher
+   3. Os templates filhos preenchem esses buracos com conteúdo específico
+
+   Blocos disponíveis:
+   - {% block logo %}: Logo/nome da loja no header
+   - {% block content %}: Conteúdo principal da página
+   - {% block footer %}: Conteúdo do rodapé
+   - {% block scripts %}: Scripts JavaScript adicionais
+   ============================================================================= #}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    {# =========================================================================
+       META TAGS ESSENCIAIS
+       ========================================================================= #}
+
+    {# Codificação de caracteres - UTF-8 suporta acentos e emojis #}
+    <meta charset="UTF-8">
+
+    {# Viewport - ESSENCIAL para responsividade em celulares
+       - width=device-width: largura igual à tela do dispositivo
+       - initial-scale=1.0: zoom inicial de 100%
+       - maximum-scale=5.0: permite zoom de até 500% (acessibilidade) #}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+
+    {# Compatibilidade com Internet Explorer antigo #}
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    {# =========================================================================
+       SEO (Search Engine Optimization)
+       ========================================================================= #}
+
+    {# Título da página - aparece na aba do navegador
+       {{ titulo }} é uma variável passada pelo Python #}
+    <title>{{ titulo }} | Catálogo</title>
+
+    {# Descrição para buscadores (Google, etc.) #}
+    <meta name="description" content="Confira nosso catálogo de produtos">
+
+    {# =========================================================================
+       OTIMIZAÇÃO MOBILE
+       ========================================================================= #}
+
+    {# Cor da barra de status em celulares Android (dourado) #}
+    <meta name="theme-color" content="#D4A84B">
+
+    {# Permite adicionar o site como "app" na tela inicial #}
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    {# =========================================================================
+       OTIMIZAÇÃO DE CARREGAMENTO
+       ========================================================================= #}
+
+    {# Preconnect - abre conexão com ImgBB ANTES de precisar
+       Isso faz as imagens carregarem mais rápido #}
+    <link rel="preconnect" href="https://i.ibb.co">
+    <link rel="dns-prefetch" href="https://i.ibb.co">
+
+    {# =========================================================================
+       CSS E FAVICON
+       ========================================================================= #}
+
+    {# Arquivo CSS principal
+       url_for() gera a URL correta para arquivos estáticos #}
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+
+    {# Favicon - ícone que aparece na aba do navegador #}
+    <link rel="icon" type="image/png" href="{{ url_for('static', path='favicon.png') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {# =========================================================================
+       BOTÃO VOLTAR (canto superior esquerdo)
+       =========================================================================
+       - Aparece em todas as páginas, exceto na inicial
+       - Usa JavaScript history.back() #}
+    {% block btn_voltar %}
+    <button onclick="history.back()" class="btn-voltar-float" aria-label="Voltar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+        </svg>
+    </button>
+    {% endblock %}
+
+    {# =========================================================================
+       LOGO DO SITE (só aparece na página inicial)
+       =========================================================================
+       - Bloco que pode ser preenchido por páginas filhas #}
+    {% block logo_topo %}{% endblock %}
+
+
+    {# =========================================================================
+       CONTEÚDO PRINCIPAL
+       =========================================================================
+       - Cada página preenche o bloco "content" com seu conteúdo
+       - Index.html coloca as categorias aqui
+       - Produtos.html coloca a lista de produtos aqui #}
+    <main class="main">
+        <div class="container">
+            {% block content %}
+            {# Conteúdo específico de cada página vai aqui #}
+            {% endblock %}
+        </div>
+    </main>
+
+    {# =========================================================================
+       FOOTER (RODAPÉ)
+       ========================================================================= #}
+    <footer class="footer">
+        <div class="container">
+            {% block footer %}
+            <div class="footer-content">
+                {# Botões do rodapé - só aparecem na página inicial (via block) #}
+                {% block footer_botoes %}{% endblock %}
+
+                <p class="footer-text">Catálogo Online</p>
+
+                {# =========================================================
+                   BOTÃO WHATSAPP FLUTUANTE
+                   =========================================================
+                   - Só aparece se a variável "whatsapp" existir
+                   - Número deve estar no formato: 5511999999999
+                   - wa.me/ abre conversa direta no WhatsApp #}
+                {% if whatsapp %}
+                <a href="https://wa.me/{{ whatsapp }}" class="whatsapp-float" target="_blank" rel="noopener" aria-label="WhatsApp">
+                    {# SVG do ícone do WhatsApp #}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                    </svg>
+                </a>
+                {% endif %}
+
+                {# =========================================================
+                   BOTÃO DO CARRINHO FLUTUANTE
+                   =========================================================
+                   - Sempre visível no canto inferior direito
+                   - Mostra contador de itens quando tem produtos
+                   - Clique abre a página do carrinho #}
+                <a href="/carrinho" class="carrinho-float" aria-label="Carrinho de compras">
+                    {# SVG do ícone do carrinho #}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    {# Contador de itens (atualizado via JavaScript) #}
+                    <span class="carrinho-contador" id="carrinhoContador">0</span>
+                </a>
+            </div>
+            {% endblock %}
+        </div>
+    </footer>
+
+    {# =========================================================================
+       JAVASCRIPT - LAZY LOADING DE IMAGENS
+       =========================================================================
+       Este script faz as imagens carregarem apenas quando estão visíveis.
+       Isso melhora MUITO o tempo de carregamento em celulares.
+
+       Como funciona:
+       1. Imagens têm data-src em vez de src
+       2. Quando a imagem fica visível, copiamos data-src para src
+       3. Aí sim a imagem é carregada #}
+    <script>
+        // Executa quando a página terminar de carregar
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // =====================================================
+            // LAZY LOADING DE IMAGENS
+            // =====================================================
+
+            // Verifica se o navegador suporta lazy loading nativo
+            // Navegadores modernos (Chrome 77+, Firefox 75+) suportam
+            if ('loading' in HTMLImageElement.prototype) {
+                // Navegador suporta! Só precisamos copiar data-src para src
+                const images = document.querySelectorAll('img[data-src]');
+                images.forEach(img => {
+                    img.src = img.dataset.src;
+                });
+            } else {
+                // Navegador antigo - usamos Intersection Observer como fallback
+                // Intersection Observer detecta quando elemento fica visível
+
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        // Se a imagem está visível na tela
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            // Copia data-src para src (inicia o download)
+                            img.src = img.dataset.src;
+                            // Remove a classe "lazy"
+                            img.classList.remove('lazy');
+                            // Para de observar essa imagem (já carregou)
+                            observer.unobserve(img);
+                        }
+                    });
+                }, {
+                    // rootMargin: começa a carregar 50px ANTES de ficar visível
+                    // Isso dá tempo de carregar antes do usuário ver
+                    rootMargin: '50px 0px',
+                    threshold: 0.01
+                });
+
+                // Começa a observar todas as imagens com data-src
+                document.querySelectorAll('img[data-src]').forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+
+            // =====================================================
+            // REMOVE SKELETON QUANDO IMAGEM CARREGA
+            // =====================================================
+            // Skeleton é o placeholder animado cinza
+
+            document.querySelectorAll('img').forEach(img => {
+                // Quando a imagem terminar de carregar
+                img.addEventListener('load', function() {
+                    // Adiciona classe "loaded" (CSS faz a imagem aparecer)
+                    this.classList.add('loaded');
+                    // Remove o skeleton (placeholder cinza)
+                    const skeleton = this.parentElement.querySelector('.skeleton');
+                    if (skeleton) skeleton.remove();
+                });
+
+                // Se der erro ao carregar a imagem
+                img.addEventListener('error', function() {
+                    // Usa a imagem padrão "sem imagem"
+                    this.src = '{{ url_for("static", path="no-image.svg") }}';
+                    this.classList.add('loaded');
+                });
+            });
+        });
+
+        // =====================================================
+        // SMOOTH SCROLL (rolagem suave)
+        // =====================================================
+        // Quando clica em link interno (#algo), rola suavemente
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // =====================================================
+        // CARRINHO DE COMPRAS (localStorage)
+        // =====================================================
+        // O carrinho é armazenado no navegador do usuário
+        // Persiste mesmo fechando o navegador
+
+        /**
+         * Objeto global que gerencia o carrinho
+         */
+        window.Carrinho = {
+            // Chave do localStorage
+            STORAGE_KEY: 'catalogo_carrinho',
+
+            /**
+             * Obtém os itens do carrinho
+             * @returns {Array} Lista de itens no carrinho
+             */
+            getItens: function() {
+                try {
+                    const dados = localStorage.getItem(this.STORAGE_KEY);
+                    return dados ? JSON.parse(dados) : [];
+                } catch (e) {
+                    // Se os dados estiverem corrompidos, limpa o carrinho
+                    console.error('Erro ao ler carrinho:', e);
+                    localStorage.removeItem(this.STORAGE_KEY);
+                    return [];
+                }
+            },
+
+            /**
+             * Salva os itens no carrinho
+             * @param {Array} itens - Lista de itens
+             */
+            salvar: function(itens) {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(itens));
+                this.atualizarContador();
+            },
+
+            /**
+             * Gera um ID único para o item do carrinho
+             * Combina o ID do produto + IDs dos adicionais ordenados
+             * Isso permite que o mesmo produto com adicionais diferentes seja itens separados
+             */
+            gerarItemId: function(produtoId, adicionais) {
+                if (!adicionais || adicionais.length === 0) {
+                    return `${produtoId}`;
+                }
+                // Ordena os IDs dos adicionais para garantir consistência
+                const adicionaisIds = adicionais.map(a => a.id).sort((a, b) => a - b).join('-');
+                return `${produtoId}_${adicionaisIds}`;
+            },
+
+            /**
+             * Adiciona um produto ao carrinho
+             * @param {Object} produto - Dados do produto (id, nome, preco, imagem, quantidade, adicionais)
+             */
+            adicionar: function(produto) {
+                const itens = this.getItens();
+
+                // Gera ID único considerando os adicionais
+                const itemId = this.gerarItemId(produto.id, produto.adicionais);
+
+                // Verifica se o mesmo produto COM OS MESMOS ADICIONAIS já está no carrinho
+                const index = itens.findIndex(item => item.itemId === itemId);
+
+                if (index >= 0) {
+                    // Produto com mesmos adicionais já existe - aumenta quantidade
+                    itens[index].quantidade += produto.quantidade || 1;
+                } else {
+                    // Produto novo ou com adicionais diferentes - adiciona ao carrinho
+                    itens.push({
+                        itemId: itemId,              // ID único do item (produto + adicionais)
+                        id: produto.id,              // ID do produto original
+                        nome: produto.nome,
+                        preco: produto.preco,
+                        precoBase: produto.precoBase || produto.preco,
+                        imagem: produto.imagem || '',
+                        quantidade: produto.quantidade || 1,
+                        adicionais: produto.adicionais || []
+                    });
+                }
+
+                this.salvar(itens);
+                this.mostrarNotificacao('Produto adicionado ao carrinho!');
+            },
+
+            /**
+             * Remove um item do carrinho pelo itemId
+             * @param {string} itemId - ID único do item (produto + adicionais)
+             */
+            remover: function(itemId) {
+                const itens = this.getItens();
+                // Compatibilidade: converte tudo para string para comparação
+                const idStr = String(itemId);
+                const novosItens = itens.filter(item => String(item.itemId || item.id) !== idStr);
+                this.salvar(novosItens);
+            },
+
+            /**
+             * Atualiza a quantidade de um item
+             * @param {string} itemId - ID único do item
+             * @param {number} quantidade - Nova quantidade
+             */
+            atualizarQuantidade: function(itemId, quantidade) {
+                const itens = this.getItens();
+                // Compatibilidade: converte tudo para string para comparação
+                const idStr = String(itemId);
+                const index = itens.findIndex(item => String(item.itemId || item.id) === idStr);
+
+                if (index >= 0) {
+                    if (quantidade <= 0) {
+                        // Remove se quantidade for 0 ou negativa
+                        itens.splice(index, 1);
+                    } else {
+                        itens[index].quantidade = quantidade;
+                    }
+                    this.salvar(itens);
+                }
+            },
+
+            /**
+             * Limpa todo o carrinho
+             */
+            limpar: function() {
+                localStorage.removeItem(this.STORAGE_KEY);
+                this.atualizarContador();
+            },
+
+            /**
+             * Calcula o total do carrinho
+             * @returns {number} Valor total
+             */
+            getTotal: function() {
+                const itens = this.getItens();
+                return itens.reduce((total, item) => {
+                    return total + (item.preco * item.quantidade);
+                }, 0);
+            },
+
+            /**
+             * Conta quantos itens tem no carrinho
+             * @returns {number} Quantidade total de itens
+             */
+            getQuantidadeTotal: function() {
+                const itens = this.getItens();
+                return itens.reduce((total, item) => total + item.quantidade, 0);
+            },
+
+            /**
+             * Atualiza o contador visual do carrinho
+             */
+            atualizarContador: function() {
+                const contador = document.getElementById('carrinhoContador');
+                if (contador) {
+                    const quantidade = this.getQuantidadeTotal();
+                    contador.textContent = quantidade;
+
+                    // Esconde o contador se estiver vazio
+                    if (quantidade === 0) {
+                        contador.style.display = 'none';
+                    } else {
+                        contador.style.display = 'flex';
+                    }
+                }
+            },
+
+            /**
+             * Mostra uma notificação temporária
+             * @param {string} mensagem - Mensagem a exibir
+             */
+            mostrarNotificacao: function(mensagem) {
+                // Remove notificação anterior se existir
+                const notificacaoAnterior = document.querySelector('.carrinho-notificacao');
+                if (notificacaoAnterior) {
+                    notificacaoAnterior.remove();
+                }
+
+                // Cria a notificação
+                const notificacao = document.createElement('div');
+                notificacao.className = 'carrinho-notificacao';
+                notificacao.textContent = mensagem;
+                document.body.appendChild(notificacao);
+
+                // Anima entrada
+                setTimeout(() => notificacao.classList.add('show'), 10);
+
+                // Remove após 2 segundos
+                setTimeout(() => {
+                    notificacao.classList.remove('show');
+                    setTimeout(() => notificacao.remove(), 300);
+                }, 2000);
+            }
+        };
+
+        // Atualiza o contador ao carregar a página
+        Carrinho.atualizarContador();
+    </script>
+
+
+    {# Bloco para scripts adicionais específicos de cada página #}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,194 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{% if modo == 'novo' %}Novo Produto{% else %}Editar Produto{% endif %} - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if modo == 'novo' %}Novo Produto{% else %}Editar Produto{% endif %}</h1>
+    <p>{% if modo == 'novo' %}Adicione um novo produto ao catalogo{% else %}Edite os dados do produto{% endif %}</p>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{% if modo == 'novo' %}/admin/produtos/novo{% else %}/admin/produtos/editar/{{ produto.id }}{% endif %}">
+        <div class="form-group">
+            <label for="nome">Nome do Produto *</label>
+            <input type="text" id="nome" name="nome" value="{{ produto.nome if produto else '' }}" placeholder="Ex: X-Burguer, Coca-Cola 350ml" required>
+        </div>
+
+        <div class="form-group">
+            <label for="descricao">Descricao</label>
+            <textarea id="descricao" name="descricao" placeholder="Descricao detalhada do produto...">{{ produto.descricao if produto and produto.descricao else '' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="preco">Preco *</label>
+                <input type="number" id="preco" name="preco" step="0.01" min="0" value="{{ produto.preco if produto else '' }}" placeholder="0.00" required>
+            </div>
+
+            <div class="form-group">
+                <label for="preco_promocional">Preco Promocional</label>
+                <input type="number" id="preco_promocional" name="preco_promocional" step="0.01" min="0" value="{{ produto.preco_promocional if produto and produto.preco_promocional else '' }}" placeholder="0.00">
+                <small>Deixe vazio se nao houver promocao</small>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="categoria_id">Categoria *</label>
+            <select id="categoria_id" name="categoria_id" required>
+                <option value="">Selecione uma categoria</option>
+                {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if produto and produto.categoria_id == cat.id %}selected{% endif %}>
+                    {{ cat.nome }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="imagem_url">URL da Imagem</label>
+            <input type="url" id="imagem_url" name="imagem_url" value="{{ produto.imagem_url if produto and produto.imagem_url else '' }}" placeholder="https://i.ibb.co/...">
+            <small>Cole a URL de uma imagem ou use o upload abaixo</small>
+        </div>
+
+        <div class="form-group">
+            <label>Upload de Imagem 1</label>
+            <div class="image-upload" id="imageUpload" onclick="document.getElementById('fileInput').click()">
+                {% if produto and produto.imagem_url %}
+                <img src="{{ produto.imagem_url }}" id="previewImg">
+                {% else %}
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="#D4A84B">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <p>Clique para selecionar uma imagem</p>
+                {% endif %}
+                <input type="file" id="fileInput" accept="image/*" onchange="uploadImagem(this, 'imagem_url', 'imageUpload', 'uploadStatus')">
+            </div>
+            <div id="uploadStatus" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- ================================================================
+             SEGUNDA IMAGEM DO PRODUTO (OPCIONAL)
+             - Permite adicionar uma segunda foto do produto
+             - Aparece como miniatura clicável na página de detalhe
+             - O cliente pode alternar entre as duas imagens
+             ================================================================ -->
+        <div class="form-group">
+            <label for="imagem_url_2">URL da Imagem 2</label>
+            <input type="url" id="imagem_url_2" name="imagem_url_2" value="{{ produto.imagem_url_2 if produto and produto.imagem_url_2 else '' }}" placeholder="https://i.ibb.co/...">
+            <small>Segunda imagem do produto (opcional)</small>
+        </div>
+
+        <!-- Upload da segunda imagem - mesma lógica da primeira -->
+        <div class="form-group">
+            <label>Upload de Imagem 2</label>
+            <div class="image-upload" id="imageUpload2" onclick="document.getElementById('fileInput2').click()">
+                {% if produto and produto.imagem_url_2 %}
+                <img src="{{ produto.imagem_url_2 }}" id="previewImg2">
+                {% else %}
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="#D4A84B">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <p>Clique para selecionar uma imagem</p>
+                {% endif %}
+                <!-- Chama uploadImagem com parâmetros específicos para a segunda imagem -->
+                <input type="file" id="fileInput2" accept="image/*" onchange="uploadImagem(this, 'imagem_url_2', 'imageUpload2', 'uploadStatus2')">
+            </div>
+            <div id="uploadStatus2" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-group">
+                <input type="checkbox" id="destaque" name="destaque" value="true" {% if produto and produto.destaque %}checked{% endif %}>
+                <label for="destaque">Marcar como Destaque</label>
+            </div>
+            <small>Produtos em destaque aparecem em primeiro na lista</small>
+        </div>
+
+        <!-- ================================================================
+             BOTÃO ADICIONAIS (só aparece ao editar produto existente)
+             - Permite gerenciar os adicionais vinculados ao produto
+             - Ex: Gelo, Limão, Bacon Extra, etc.
+             ================================================================ -->
+        {% if produto and modo != 'novo' %}
+        <div class="form-group" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(212, 168, 75, 0.2);">
+            <label>Adicionais do Produto</label>
+            <a href="/admin/produtos/{{ produto.id }}/adicionais" class="btn btn-primary" style="display: inline-flex; margin-top: 10px; {% if produto.tem_adicionais %}background: var(--dourado);{% else %}background: #555; border-color: #555;{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Gerenciar Adicionais
+            </a>
+            <small style="display: block; margin-top: 8px;">
+                {% if produto.tem_adicionais %}
+                Este produto possui adicionais configurados
+                {% else %}
+                Clique para adicionar itens extras (Gelo, Bacon, etc.)
+                {% endif %}
+            </small>
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                Salvar
+            </button>
+            <a href="/admin/produtos" class="btn btn-outline">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/**
+ * Faz upload de imagem para o ImgBB
+ *
+ * Esta função é reutilizável para ambas as imagens (1 e 2)
+ * Envia a imagem para o servidor que repassa para o ImgBB
+ *
+ * @param {HTMLInputElement} input - O input file que contém a imagem
+ * @param {string} inputId - ID do campo de URL (imagem_url ou imagem_url_2)
+ * @param {string} previewId - ID do container de preview (imageUpload ou imageUpload2)
+ * @param {string} statusId - ID do elemento de status (uploadStatus ou uploadStatus2)
+ */
+async function uploadImagem(input, inputId, previewId, statusId) {
+    // Se não selecionou arquivo, não faz nada
+    if (!input.files || !input.files[0]) return;
+
+    const file = input.files[0];           // Arquivo selecionado
+    const status = document.getElementById(statusId);   // Elemento de status
+    const preview = document.getElementById(previewId); // Container de preview
+    const fileInputId = input.id;          // ID do input file para recriar depois
+
+    // Mostra mensagem de carregando
+    status.innerHTML = '<span style="color:#D4A84B;">Enviando imagem...</span>';
+
+    const formData = new FormData();
+    formData.append('imagem', file);
+
+    try {
+        const response = await fetch('/admin/upload-imagem', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.url) {
+            document.getElementById(inputId).value = data.url;
+            preview.innerHTML = `<img src="${data.url}"><input type="file" id="${fileInputId}" accept="image/*" onchange="uploadImagem(this, '${inputId}', '${previewId}', '${statusId}')">`;
+            preview.classList.add('has-image');
+            status.innerHTML = '<span style="color:#D4A84B;">Imagem enviada com sucesso!</span>';
+        } else {
+            status.innerHTML = `<span style="color:#ff6b6b;">${data.erro || 'Erro ao enviar imagem'}</span>`;
+        }
+    } catch (error) {
+        status.innerHTML = '<span style="color:#ff6b6b;">Erro ao enviar imagem</span>';
+    }
+}
+</script>
+{% endblock %}

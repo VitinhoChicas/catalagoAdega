@@ -1,0 +1,185 @@
+<!--
+==========================================================================
+ADICIONAIS - Listagem de todos os adicionais
+==========================================================================
+Esta página exibe todos os adicionais cadastrados.
+Adicionais são itens extras que podem ser adicionados aos produtos.
+Exemplo: Gelo Triturado +R$2, Red Bull +R$8, etc.
+
+COMO FUNCIONA:
+- Herda o layout base do admin (base_admin.html)
+- Recebe a lista 'adicionais' do backend (admin.py)
+==========================================================================
+-->
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Adicionais - Admin{% endblock %}
+
+{% block content %}
+<style>
+    /* =================================================================
+       ESTILOS ESPECÍFICOS DA PÁGINA DE ADICIONAIS
+       ================================================================= */
+
+    .adicionais-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    /* Grid de cards para adicionais */
+    .adicionais-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+    }
+
+    /* Card individual do adicional */
+    .adicional-card {
+        background: var(--preto-card);
+        border-radius: 12px;
+        border: 1px solid rgba(212, 168, 75, 0.2);
+        padding: 20px;
+        transition: border-color 0.3s;
+    }
+
+    .adicional-card:hover {
+        border-color: var(--dourado);
+    }
+
+    .adicional-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+
+    .adicional-card-nome {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .adicional-card-preco {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--dourado);
+    }
+
+    .adicional-card-preco.negativo {
+        color: #28a745;  /* Verde para desconto */
+    }
+
+    .adicional-card-footer {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .adicional-card-footer .btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--cinza);
+    }
+
+    .empty-state a {
+        color: var(--dourado);
+    }
+
+    /* Info box explicativo */
+    .info-box {
+        background: rgba(212, 168, 75, 0.1);
+        border: 1px solid rgba(212, 168, 75, 0.3);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+        color: var(--cinza-claro);
+        font-size: 14px;
+    }
+
+    .info-box strong {
+        color: var(--dourado);
+    }
+
+    @media (max-width: 480px) {
+        .adicionais-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .adicionais-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .adicionais-header .btn {
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Cabeçalho da página -->
+<div class="page-header">
+    <h1>Adicionais</h1>
+    <p>Gerencie os adicionais dos produtos (ex: tipos de gelo, energéticos)</p>
+</div>
+
+<!-- Box de informação -->
+<div class="info-box">
+    <strong>Como funciona:</strong> Crie os adicionais aqui e depois vincule-os aos produtos.
+    Cada produto pode ter seus próprios adicionais. O preço pode ser positivo (+R$) ou negativo (-R$) para descontos.
+</div>
+
+<!-- Header com contador e botão novo -->
+<div class="adicionais-header">
+    <h2 style="color: var(--dourado);">Todos os Adicionais ({{ adicionais|length }})</h2>
+    <a href="/admin/adicionais/novo" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Novo Adicional
+    </a>
+</div>
+
+{% if adicionais %}
+<div class="adicionais-grid">
+    {% for adicional in adicionais %}
+    <div class="adicional-card">
+        <div class="adicional-card-header">
+            <div class="adicional-card-nome">{{ adicional.nome }}</div>
+            <div class="adicional-card-preco {% if adicional.preco < 0 %}negativo{% endif %}">
+                {% if adicional.preco > 0 %}
+                    +R$ {{ "%.2f"|format(adicional.preco) }}
+                {% elif adicional.preco < 0 %}
+                    -R$ {{ "%.2f"|format(adicional.preco|abs) }}
+                {% else %}
+                    R$ 0,00
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="adicional-card-footer">
+            <a href="/admin/adicionais/editar/{{ adicional.id }}" class="btn btn-outline btn-sm">Editar</a>
+            <form action="/admin/adicionais/excluir/{{ adicional.id }}" method="POST" style="flex:1;display:flex;" onsubmit="return confirm('Tem certeza que deseja excluir este adicional?')">
+                <button type="submit" class="btn btn-danger btn-sm" style="flex:1;">Excluir</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Nenhum adicional cadastrado.</p>
+    <p><a href="/admin/adicionais/novo">Criar primeiro adicional</a></p>
+</div>
+{% endif %}
+{% endblock %}

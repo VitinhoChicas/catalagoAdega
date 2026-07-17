@@ -1,0 +1,2041 @@
+/* =============================================================================
+   CATÁLOGO WEB - CSS RESPONSIVO MOBILE-FIRST
+   =============================================================================
+   Este arquivo contém todos os estilos visuais do catálogo público.
+
+   ORGANIZAÇÃO DO ARQUIVO:
+   1. Variáveis CSS (cores, fontes, espaçamentos)
+   2. Reset e estilos base
+   3. Container e layout
+   4. Header (cabeçalho)
+   5. Main (conteúdo principal)
+   6. Grid responsivo
+   7. Cards (categorias e produtos)
+   8. Página de detalhe do produto
+   9. Botões
+   10. Footer (rodapé)
+   11. Media queries (responsividade)
+   12. Acessibilidade e impressão
+
+   COMO CUSTOMIZAR:
+   - Para mudar as cores, edite as variáveis em :root
+   - As cores estão no padrão PRETO + DOURADO (igual ao admin)
+   ============================================================================= */
+
+
+/* =============================================================================
+   1. VARIÁVEIS CSS - FÁCIL CUSTOMIZAÇÃO
+   =============================================================================
+   Todas as cores e medidas principais ficam aqui.
+   Para mudar o tema do site, basta editar estas variáveis.
+   ============================================================================= */
+:root {
+    /* -----------------------------------------------------------------
+       CORES PRINCIPAIS (Tema Preto e Dourado - Cores da Logo)
+       ----------------------------------------------------------------- */
+    --cor-primaria: #E3A045;           /* Dourado principal */
+    --cor-primaria-hover: #F4C06A;     /* Dourado claro - hover dos botões */
+    --cor-primaria-escura: #C97A1F;    /* Dourado escuro - variação */
+    --cor-secundaria: #888888;         /* Cinza - textos secundários */
+    --cor-sucesso: #E3A045;            /* Dourado - preços */
+    --cor-perigo: #dc3545;             /* Vermelho - promoções, alertas */
+    --cor-whatsapp: #25D366;           /* Verde WhatsApp - não mudar */
+
+    /* -----------------------------------------------------------------
+       CORES DE FUNDO (Tema Escuro - Cores da Logo)
+       ----------------------------------------------------------------- */
+    --bg-principal: #000000;           /* Preto - fundo principal do site */
+    --bg-card: #111111;                /* Cinza muito escuro - fundo dos cards */
+    --bg-header: #000000;              /* Preto - fundo do cabeçalho */
+    --bg-footer: #000000;              /* Preto - fundo do rodapé */
+    --bg-input: #111111;               /* Cinza muito escuro - fundo dos inputs */
+
+    /* -----------------------------------------------------------------
+       CORES DE TEXTO
+       ----------------------------------------------------------------- */
+    --texto-principal: #ffffff;        /* Branco - texto principal */
+    --texto-secundario: #888888;       /* Cinza - texto secundário */
+    --texto-claro: #ffffff;            /* Branco - texto em botões coloridos */
+
+    /* -----------------------------------------------------------------
+       SOMBRAS E BORDAS
+       ----------------------------------------------------------------- */
+    --sombra-card: 0 2px 8px rgba(0, 0, 0, 0.5);           /* Sombra normal */
+    --sombra-card-hover: 0 4px 16px rgba(0, 0, 0, 0.7);    /* Sombra no hover */
+    --sombra-header: 0 2px 4px rgba(0, 0, 0, 0.5);         /* Sombra do header */
+
+    --borda-radius: 12px;              /* Arredondamento padrão (cards) */
+    --borda-radius-sm: 8px;            /* Arredondamento pequeno (botões) */
+    --borda-cor: rgba(227, 160, 69, 0.2);  /* Cor das bordas (dourado transparente) */
+
+    /* -----------------------------------------------------------------
+       ESPAÇAMENTOS (usados em padding e margin)
+       ----------------------------------------------------------------- */
+    --espacamento-xs: 0.25rem;         /* 4px - espaçamento mínimo */
+    --espacamento-sm: 0.5rem;          /* 8px - espaçamento pequeno */
+    --espacamento-md: 1rem;            /* 16px - espaçamento médio (padrão) */
+    --espacamento-lg: 1.5rem;          /* 24px - espaçamento grande */
+    --espacamento-xl: 2rem;            /* 32px - espaçamento extra grande */
+
+    /* -----------------------------------------------------------------
+       TIPOGRAFIA (fontes)
+       ----------------------------------------------------------------- */
+    --fonte-principal: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --fonte-tamanho-base: 16px;        /* Tamanho base - será reduzido em celulares pequenos */
+
+    /* -----------------------------------------------------------------
+       TRANSIÇÕES (animações)
+       ----------------------------------------------------------------- */
+    --transicao-rapida: 0.15s ease;    /* Animação rápida (hover de botões) */
+    --transicao-normal: 0.3s ease;     /* Animação normal (cards, imagens) */
+
+    /* -----------------------------------------------------------------
+       HEADER
+       ----------------------------------------------------------------- */
+    --header-altura: 60px;             /* Altura do cabeçalho - aumenta em desktop */
+}
+
+
+/* =============================================================================
+   2. RESET E ESTILOS BASE
+   =============================================================================
+   Remove estilos padrão dos navegadores para ter controle total.
+   ============================================================================= */
+
+/* Reset básico - remove margin, padding e define box-sizing */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;            /* Padding e border não aumentam o tamanho */
+    margin: 0;
+    padding: 0;
+}
+
+/* Configurações do HTML */
+html {
+    font-size: var(--fonte-tamanho-base);
+    -webkit-text-size-adjust: 100%;    /* Evita zoom automático em iOS */
+    -webkit-tap-highlight-color: transparent;  /* Remove highlight azul ao tocar */
+    scroll-behavior: smooth;           /* Rolagem suave ao clicar em links internos */
+    overflow-x: hidden;                /* Evita scroll horizontal */
+}
+
+/* Configurações do body */
+body {
+    font-family: var(--fonte-principal);
+    background-color: var(--bg-principal);
+    color: var(--texto-principal);
+    line-height: 1.5;                  /* Espaçamento entre linhas */
+    min-height: 100vh;                 /* Altura mínima = tela inteira */
+    display: flex;
+    flex-direction: column;            /* Header, Main, Footer em coluna */
+    -webkit-font-smoothing: antialiased;       /* Suaviza fontes no Mac */
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;                /* Evita scroll horizontal */
+}
+
+/* Imagens responsivas */
+img {
+    max-width: 100%;                   /* Nunca ultrapassa o container */
+    height: auto;                      /* Mantém proporção */
+    display: block;                    /* Remove espaço embaixo da imagem */
+}
+
+/* Links */
+a {
+    color: var(--cor-primaria);
+    text-decoration: none;             /* Remove sublinhado */
+    transition: color var(--transicao-rapida);
+}
+
+a:hover {
+    color: var(--cor-primaria-hover);
+}
+
+
+/* =============================================================================
+   3. CONTAINER
+   =============================================================================
+   Container centraliza o conteúdo e define largura máxima.
+   ============================================================================= */
+.container {
+    width: 100%;
+    max-width: 1200px;                 /* Largura máxima em desktop */
+    margin: 0 auto;                    /* Centraliza horizontalmente */
+    padding: 0 var(--espacamento-md);  /* Margem lateral em mobile */
+}
+
+
+/* =============================================================================
+   HERO SECTION (Seção de Boas-vindas)
+   =============================================================================
+   Seção de destaque no topo da página inicial com logo e texto.
+   ============================================================================= */
+.hero-section {
+    position: relative;
+    width: 100%;
+    padding: var(--espacamento-xl) var(--espacamento-md);
+    overflow: hidden;
+}
+
+/* Fundo com gradiente */
+.hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(227, 160, 69, 0.15) 0%,
+        rgba(0, 0, 0, 0) 100%
+    );
+    z-index: 0;
+}
+
+/* Conteúdo do hero */
+.hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--espacamento-md);
+    animation: heroFadeIn 1s ease-out;
+}
+
+/* Animação de entrada */
+@keyframes heroFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Link da logo */
+.hero-logo-link {
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.hero-logo-link:hover {
+    transform: scale(1.03);
+}
+
+/* Logo principal */
+.hero-logo {
+    width: 90%;
+    max-width: 320px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 16px;
+    filter: drop-shadow(0 8px 24px rgba(227, 160, 69, 0.3));
+    animation: logoGlow 3s ease-in-out infinite alternate;
+}
+
+/* Efeito de brilho na logo */
+@keyframes logoGlow {
+    from {
+        filter: drop-shadow(0 8px 24px rgba(227, 160, 69, 0.2));
+    }
+    to {
+        filter: drop-shadow(0 8px 32px rgba(227, 160, 69, 0.4));
+    }
+}
+
+/* Título de boas-vindas */
+.hero-titulo {
+    color: var(--cor-primaria);
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    animation: heroFadeIn 1s ease-out 0.2s both;
+}
+
+/* Subtítulo */
+.hero-subtitulo {
+    color: var(--texto-secundario);
+    font-size: 1.1rem;
+    margin: 0;
+    animation: heroFadeIn 1s ease-out 0.4s both;
+}
+
+/* Ícones de redes sociais */
+.hero-social {
+    display: flex;
+    gap: var(--espacamento-lg);
+    animation: heroFadeIn 1s ease-out 0.5s both;
+}
+
+.hero-social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hero-social-link.whatsapp {
+    background-color: #25D366;
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+}
+
+.hero-social-link.whatsapp:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+}
+
+.hero-social-link.instagram {
+    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(225, 48, 108, 0.4);
+}
+
+.hero-social-link.instagram:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 6px 20px rgba(225, 48, 108, 0.5);
+}
+
+/* Linha decorativa */
+.hero-linha {
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cor-primaria), transparent);
+    border-radius: 2px;
+    animation: heroFadeIn 1s ease-out 0.7s both;
+}
+
+/* Ajustes para desktop */
+@media (min-width: 768px) {
+    .hero-section {
+        padding: var(--espacamento-xl) var(--espacamento-lg);
+    }
+
+    .hero-logo {
+        max-width: 380px;
+    }
+
+    .hero-titulo {
+        font-size: 2.5rem;
+    }
+
+    .hero-subtitulo {
+        font-size: 1.2rem;
+    }
+
+    .hero-linha {
+        width: 120px;
+    }
+}
+
+
+/* =============================================================================
+   4. BUSCA EXPANSÍVEL (sai de dentro da lupa)
+   =============================================================================
+   Lupa fica ao lado do título. Ao clicar, campo de busca expande para a esquerda.
+   ============================================================================= */
+
+/* Container do título + busca */
+.titulo-busca {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--espacamento-lg);
+}
+
+.titulo-busca .page-title {
+    margin-bottom: 0;
+}
+
+/* Container da busca expansível */
+.busca-expansivel {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+/* Formulário de busca - posição absoluta para expandir à esquerda */
+.busca-form {
+    position: absolute;
+    right: 45px; /* Posiciona à esquerda do botão (45px é a largura do botão) */
+    display: flex;
+    overflow: hidden;
+}
+
+/* Campo de busca - começa escondido (largura 0) */
+.busca-input {
+    width: 0;
+    height: 45px;
+    padding: 0;
+    border: 2px solid var(--cor-primaria);
+    border-right: none;
+    border-radius: 25px 0 0 25px;
+    font-size: 1rem;
+    outline: none;
+    background-color: var(--bg-input);
+    color: var(--texto-principal);
+    opacity: 0;
+    transition: width 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+}
+
+.busca-input::placeholder {
+    color: var(--texto-secundario);
+}
+
+/* Quando ativo - expande o campo para a esquerda */
+.busca-expansivel.active .busca-input {
+    width: 180px;
+    padding: 0 var(--espacamento-md);
+    opacity: 1;
+}
+
+/* Em telas maiores, campo maior */
+@media (min-width: 480px) {
+    .busca-expansivel.active .busca-input {
+        width: 220px;
+    }
+}
+
+/* Em telas muito pequenas, campo menor */
+@media (max-width: 380px) {
+    .busca-expansivel.active .busca-input {
+        width: 140px;
+    }
+}
+
+/* Botão da lupa */
+.btn-lupa {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cor-primaria);
+    color: #000;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-radius 0.3s;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+/* Quando ativo, lupa fica quadrada do lado direito */
+.busca-expansivel.active .btn-lupa {
+    border-radius: 0 25px 25px 0;
+}
+
+.btn-lupa:hover {
+    box-shadow: 0 4px 12px rgba(227, 160, 69, 0.4);
+}
+
+/* Ícones da lupa (alterna entre lupa e X) */
+.btn-lupa .icone-lupa {
+    display: block;
+}
+
+.btn-lupa .icone-fechar {
+    display: none;
+}
+
+.busca-expansivel.active .btn-lupa .icone-lupa {
+    display: none;
+}
+
+.busca-expansivel.active .btn-lupa .icone-fechar {
+    display: block;
+}
+
+/* Esconde elementos antigos de busca */
+.header,
+.search-toggle,
+.search-overlay {
+    display: none;
+}
+
+/* Mantém estilos antigos para compatibilidade */
+.search-btn {
+    width: 44px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cor-primaria);
+    border: none;
+    border-radius: 0 var(--borda-radius-sm) var(--borda-radius-sm) 0;
+    color: #000000;                    /* Ícone preto no fundo dourado */
+    cursor: pointer;
+    transition: background-color var(--transicao-rapida);
+}
+
+.search-btn:hover {
+    background-color: var(--cor-primaria-hover);
+}
+
+
+/* =============================================================================
+   5. MAIN (CONTEÚDO PRINCIPAL)
+   =============================================================================
+   Área onde fica o conteúdo de cada página.
+   ============================================================================= */
+.main {
+    flex: 1;                           /* Ocupa todo espaço vertical disponível */
+    padding: var(--espacamento-lg) 0;
+}
+
+/* Seção de página */
+.page-section {
+    margin-bottom: var(--espacamento-xl);
+}
+
+/* Título da página */
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--espacamento-lg);
+    color: var(--cor-primaria);        /* Dourado */
+}
+
+
+/* =============================================================================
+   BREADCRUMB (Navegação: Categorias > Categoria > Produto)
+   =============================================================================
+   Mostra o caminho de navegação para o usuário saber onde está.
+   ============================================================================= */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;                   /* Quebra linha se não couber */
+    gap: var(--espacamento-xs);
+    margin-bottom: var(--espacamento-md);
+    font-size: 0.875rem;
+}
+
+.breadcrumb-link {
+    color: var(--cor-primaria);
+}
+
+.breadcrumb-separator {
+    color: var(--texto-secundario);
+}
+
+.breadcrumb-current {
+    color: var(--texto-secundario);
+}
+
+
+/* =============================================================================
+   6. GRID RESPONSIVO
+   =============================================================================
+   Sistema de grid que adapta o número de colunas ao tamanho da tela.
+
+   COMPORTAMENTO:
+   - Celular pequeno (<360px): 1 coluna
+   - Celular (360px+): 2 colunas
+   - Tablet (576px+): 3 colunas
+   - Desktop (768px+): 4 colunas
+   - Desktop grande (1024px+): 5 colunas
+   ============================================================================= */
+.grid {
+    display: grid;
+    gap: var(--espacamento-md);        /* Espaço entre os itens */
+}
+
+/* Mobile: 2 colunas (padrão) */
+.grid-categorias,
+.grid-categories {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-produtos {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Tablet: 3 colunas */
+@media (min-width: 576px) {
+    .grid-categorias,
+    .grid-categories {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-produtos {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Desktop: 4 colunas */
+@media (min-width: 768px) {
+    .grid-categorias,
+    .grid-categories {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .grid-produtos {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Desktop grande: 5 colunas */
+@media (min-width: 1024px) {
+    .grid-categorias,
+    .grid-categories {
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    .grid-produtos {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+
+/* =============================================================================
+   7. CARDS (Categorias e Produtos)
+   =============================================================================
+   Cards são os "cartões" que mostram categorias e produtos.
+   Cada card tem: imagem, título e informações adicionais.
+   ============================================================================= */
+.card {
+    position: relative;
+    background-color: var(--bg-card);
+    border-radius: var(--borda-radius);
+    overflow: hidden;                  /* Esconde conteúdo que sai do card */
+    box-shadow: var(--sombra-card);
+    border: 1px solid var(--borda-cor);
+    transition: transform var(--transicao-normal),
+                box-shadow var(--transicao-normal),
+                border-color var(--transicao-normal);
+}
+
+/* Efeito hover - card sobe e borda fica dourada */
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sombra-card-hover);
+    border-color: var(--cor-primaria);
+}
+
+/* -----------------------------------------------------------------
+   IMAGEM DO CARD
+   ----------------------------------------------------------------- */
+/* Container da imagem - aspect-ratio 1:1 (quadrado) */
+.card-image-wrapper {
+    position: relative;
+    aspect-ratio: 1 / 1;               /* Força proporção quadrada */
+    overflow: hidden;
+    background-color: var(--bg-input);
+}
+
+/* Imagem propriamente dita */
+.card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;                 /* Preenche sem distorcer */
+    opacity: 0;                        /* Começa invisível (lazy loading) */
+    transition: opacity var(--transicao-normal);
+}
+
+/* Imagem carregada - fica visível */
+.card-image.loaded {
+    opacity: 1;
+}
+
+/* Placeholder quando não tem imagem */
+.card-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-input);
+    color: var(--texto-secundario);
+}
+
+/* -----------------------------------------------------------------
+   CONTEÚDO DO CARD (área de texto)
+   ----------------------------------------------------------------- */
+.card-content {
+    padding: var(--espacamento-md);
+}
+
+/* Título do card */
+.card-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--texto-principal);
+    margin-bottom: var(--espacamento-xs);
+    /* Limita a 2 linhas com reticências */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Descrição do produto */
+.card-description {
+    font-size: 0.75rem;
+    color: var(--texto-secundario);
+    margin-bottom: var(--espacamento-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Nome da categoria (em resultados de busca) */
+.card-categoria {
+    display: inline-block;
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--cor-primaria);
+    margin-bottom: var(--espacamento-xs);
+}
+
+/* Badge (ex: "5 produtos") */
+.card-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    color: var(--texto-secundario);
+}
+
+/* -----------------------------------------------------------------
+   PREÇOS
+   ----------------------------------------------------------------- */
+.card-price-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+    flex-wrap: wrap;
+}
+
+/* Preço atual */
+.card-price {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cor-primaria);        /* Dourado */
+}
+
+/* Preço antigo (riscado) */
+.card-price-old {
+    font-size: 0.75rem;
+    color: var(--texto-secundario);
+    text-decoration: line-through;
+}
+
+/* -----------------------------------------------------------------
+   BADGES (Destaque, Promoção)
+   ----------------------------------------------------------------- */
+.badge-destaque,
+.badge-promo {
+    position: absolute;
+    top: var(--espacamento-sm);
+    left: var(--espacamento-sm);
+    padding: var(--espacamento-xs) var(--espacamento-sm);
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    border-radius: var(--borda-radius-sm);
+    z-index: 1;
+}
+
+/* Badge de destaque - dourado */
+.badge-destaque {
+    background-color: var(--cor-primaria);
+    color: #000000;
+}
+
+/* Badge de promoção - vermelho */
+.badge-promo {
+    background-color: var(--cor-perigo);
+    color: var(--texto-claro);
+}
+
+/* Badge grande (página de detalhe) */
+.badge-promo-lg {
+    font-size: 0.75rem;
+    padding: var(--espacamento-sm) var(--espacamento-md);
+}
+
+
+/* =============================================================================
+   8. PÁGINA DE DETALHE DO PRODUTO
+   =============================================================================
+   Layout da página que mostra um produto específico.
+   Em mobile: imagem em cima, info embaixo.
+   Em desktop: imagem na esquerda, info na direita.
+   ============================================================================= */
+.produto-detalhe {
+    display: grid;
+    gap: var(--espacamento-lg);
+}
+
+/* Desktop: 2 colunas lado a lado */
+@media (min-width: 768px) {
+    .produto-detalhe {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}
+
+/* -----------------------------------------------------------------
+   GALERIA DE IMAGENS
+   ----------------------------------------------------------------- */
+.produto-galeria {
+    position: relative;
+}
+
+/* Container da imagem principal */
+.produto-imagem-wrapper {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background-color: var(--bg-card);
+    border-radius: var(--borda-radius);
+    overflow: hidden;
+    box-shadow: var(--sombra-card);
+    border: 1px solid var(--borda-cor);
+}
+
+/* Imagem principal */
+.produto-imagem {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--transicao-normal);
+}
+
+.produto-imagem.loaded {
+    opacity: 1;
+}
+
+/* Placeholder quando não tem imagem */
+.produto-imagem-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-input);
+    color: var(--texto-secundario);
+}
+
+/* -----------------------------------------------------------------
+   MINIATURAS (quando tem 2 imagens)
+   ----------------------------------------------------------------- */
+.produto-miniaturas {
+    display: flex;
+    gap: var(--espacamento-sm);
+    margin-top: var(--espacamento-md);
+    justify-content: center;
+}
+
+/* Cada miniatura */
+.miniatura {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: var(--borda-radius-sm);
+    cursor: pointer;
+    border: 2px solid transparent;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+}
+
+.miniatura:hover {
+    opacity: 1;
+}
+
+/* Miniatura selecionada */
+.miniatura.active {
+    border-color: var(--cor-primaria);
+    opacity: 1;
+}
+
+/* -----------------------------------------------------------------
+   INFORMAÇÕES DO PRODUTO
+   ----------------------------------------------------------------- */
+.produto-info {
+    background-color: var(--bg-card);
+    border-radius: var(--borda-radius);
+    padding: var(--espacamento-lg);
+    box-shadow: var(--sombra-card);
+    border: 1px solid var(--borda-cor);
+}
+
+/* Título do produto */
+.produto-titulo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--espacamento-md);
+    color: var(--texto-principal);
+}
+
+/* Preços */
+.produto-preco-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-md);
+    margin-bottom: var(--espacamento-lg);
+}
+
+.produto-preco {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--cor-primaria);        /* Dourado */
+}
+
+.produto-preco-old {
+    font-size: 1.125rem;
+    color: var(--texto-secundario);
+    text-decoration: line-through;
+}
+
+/* Descrição */
+.produto-descricao {
+    margin-bottom: var(--espacamento-lg);
+}
+
+.produto-descricao h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: var(--espacamento-sm);
+    color: var(--cor-primaria);
+}
+
+.produto-descricao p {
+    color: var(--texto-secundario);
+    line-height: 1.6;
+}
+
+/* -----------------------------------------------------------------
+   ADICIONAIS DO PRODUTO (EXPANSÍVEL)
+   ----------------------------------------------------------------- */
+.produto-adicionais {
+    margin-bottom: var(--espacamento-lg);
+}
+
+/* Botão para expandir/recolher adicionais */
+.btn-adicionais-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--espacamento-md);
+    background-color: var(--bg-input);
+    border: 1px solid var(--borda-cor);
+    border-radius: var(--borda-radius-sm);
+    color: var(--texto-principal);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transicao-rapida);
+}
+
+/* Quando aberto, arredonda só em cima */
+.btn-adicionais-toggle.aberto {
+    border-radius: var(--borda-radius-sm) var(--borda-radius-sm) 0 0;
+    border-bottom-color: transparent;
+}
+
+.btn-adicionais-toggle:hover {
+    background-color: rgba(227, 160, 69, 0.1);
+}
+
+.btn-adicionais-toggle:not(.aberto):hover {
+    border-color: var(--cor-primaria);
+}
+
+.btn-adicionais-texto {
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+}
+
+.btn-adicionais-texto svg {
+    color: var(--cor-primaria);
+}
+
+/* Contador de adicionais selecionados */
+.adicionais-contador {
+    display: none;
+    background-color: var(--cor-primaria);
+    color: #000;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: var(--espacamento-xs);
+}
+
+/* Seta do botão (rotaciona quando aberto) */
+.btn-adicionais-seta {
+    color: var(--texto-secundario);
+    transition: transform var(--transicao-normal);
+}
+
+.btn-adicionais-seta.rotacionada {
+    transform: rotate(180deg);
+}
+
+/* Conteúdo dos adicionais (escondido por padrão) */
+.adicionais-conteudo {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--transicao-normal);
+}
+
+.adicionais-conteudo.aberto {
+    max-height: 500px;  /* Altura máxima quando aberto */
+}
+
+.lista-adicionais {
+    list-style: none;
+    padding: var(--espacamento-md);
+    margin: 0;
+    background-color: var(--bg-input);
+    border: 1px solid var(--borda-cor);
+    border-top: none;
+    border-radius: 0 0 var(--borda-radius-sm) var(--borda-radius-sm);
+}
+
+.adicional-item {
+    padding: var(--espacamento-sm) 0;
+    border-bottom: 1px solid var(--borda-cor);
+}
+
+.adicional-item:last-child {
+    border-bottom: none;
+}
+
+/* Label que envolve o checkbox e texto (clicável) */
+.adicional-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+    cursor: pointer;
+    padding: var(--espacamento-xs) 0;
+}
+
+/* Estilo do checkbox customizado */
+.adicional-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.adicional-nome {
+    font-weight: 500;
+    color: var(--texto-principal);
+    flex: 1;
+}
+
+.adicional-preco {
+    font-weight: 600;
+    color: var(--cor-primaria);
+    margin-left: auto;
+}
+
+.adicional-gratis {
+    color: #28a745;                    /* Verde para "Grátis" */
+}
+
+/* Botões de ação */
+.produto-acoes {
+    display: flex;
+    gap: var(--espacamento-md);
+    flex-wrap: wrap;
+}
+
+
+/* =============================================================================
+   9. BOTÕES
+   ============================================================================= */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espacamento-sm);
+    padding: var(--espacamento-md) var(--espacamento-lg);
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: var(--borda-radius-sm);
+    border: none;
+    cursor: pointer;
+    transition: all var(--transicao-rapida);
+    text-decoration: none;
+}
+
+/* Botão primário - dourado */
+.btn-primary {
+    background-color: var(--cor-primaria);
+    color: #000000;
+}
+
+.btn-primary:hover {
+    background-color: var(--cor-primaria-hover);
+    color: #000000;
+}
+
+/* Botão secundário - outline */
+.btn-secondary {
+    background-color: transparent;
+    color: var(--cor-primaria);
+    border: 2px solid var(--cor-primaria);
+}
+
+.btn-secondary:hover {
+    background-color: var(--cor-primaria);
+    color: #000000;
+}
+
+/* Botão WhatsApp */
+.btn-whatsapp {
+    background-color: var(--cor-whatsapp);
+    color: var(--texto-claro);
+}
+
+.btn-whatsapp:hover {
+    background-color: #20b858;
+    color: var(--texto-claro);
+}
+
+
+/* =============================================================================
+   ESTADO VAZIO (quando não há dados)
+   ============================================================================= */
+.empty-state {
+    text-align: center;
+    padding: var(--espacamento-xl) var(--espacamento-md);
+    color: var(--texto-secundario);
+}
+
+.empty-state svg {
+    margin-bottom: var(--espacamento-md);
+    opacity: 0.5;
+    color: var(--cor-primaria);
+}
+
+.empty-state h2 {
+    font-size: 1.25rem;
+    margin-bottom: var(--espacamento-sm);
+    color: var(--texto-principal);
+}
+
+.empty-state p {
+    margin-bottom: var(--espacamento-lg);
+}
+
+
+/* =============================================================================
+   RESULTADOS DE BUSCA
+   ============================================================================= */
+.results-count {
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+    margin-bottom: var(--espacamento-md);
+}
+
+
+/* =============================================================================
+   SKELETON LOADING (placeholder animado)
+   =============================================================================
+   Mostra um retângulo cinza animado enquanto a imagem carrega.
+   ============================================================================= */
+.skeleton {
+    background: linear-gradient(90deg, #111111 25%, #1a1a1a 50%, #111111 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.skeleton-image-lg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Animação do skeleton */
+@keyframes skeleton-loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+
+/* =============================================================================
+   10. FOOTER (RODAPÉ)
+   ============================================================================= */
+.footer {
+    background-color: var(--bg-footer);
+    color: var(--texto-claro);
+    padding: var(--espacamento-lg) 0;
+    margin-top: auto;                  /* Empurra para o final da página */
+    border-top: 1px solid var(--borda-cor);
+}
+
+.footer-content {
+    text-align: center;
+}
+
+.footer-text {
+    font-size: 0.875rem;
+    opacity: 0.8;
+    color: var(--texto-secundario);
+}
+
+
+/* =============================================================================
+   WHATSAPP FLUTUANTE
+   =============================================================================
+   Botão fixo no canto inferior direito para contato via WhatsApp.
+   ============================================================================= */
+.whatsapp-float {
+    position: fixed;
+    bottom: var(--espacamento-lg);
+    right: var(--espacamento-lg);
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cor-whatsapp);
+    color: var(--texto-claro);
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+    z-index: 99;
+    transition: transform var(--transicao-rapida), box-shadow var(--transicao-rapida);
+}
+
+.whatsapp-float:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.5);
+    color: var(--texto-claro);
+}
+
+
+/* =============================================================================
+   11. MEDIA QUERIES - RESPONSIVIDADE
+   =============================================================================
+   Ajustes específicos para diferentes tamanhos de tela.
+   ============================================================================= */
+
+/* -----------------------------------------------------------------
+   CELULARES MUITO PEQUENOS (< 360px)
+   Ex: iPhone SE antigo, Galaxy Pocket
+   ----------------------------------------------------------------- */
+@media (max-width: 359px) {
+    :root {
+        --fonte-tamanho-base: 14px;    /* Fonte menor */
+    }
+
+    /* Grid em 1 coluna */
+    .grid-categorias,
+    .grid-categories,
+    .grid-produtos {
+        grid-template-columns: 1fr;
+    }
+
+    /* Busca ocupa toda largura */
+    .search-form {
+        max-width: 100%;
+    }
+
+    /* Header mais compacto */
+    .header .container {
+        gap: var(--espacamento-sm);
+    }
+
+    .logo-text {
+        font-size: 1rem;
+    }
+}
+
+/* -----------------------------------------------------------------
+   CELULARES PEQUENOS (360px - 480px)
+   Ex: Maioria dos celulares
+   ----------------------------------------------------------------- */
+@media (max-width: 480px) {
+    /* Padding menor */
+    .container {
+        padding: 0 var(--espacamento-sm);
+    }
+
+    /* Cards de produto mais compactos */
+    .card-content {
+        padding: var(--espacamento-sm);
+    }
+
+    .card-title {
+        font-size: 0.8rem;
+    }
+
+    .card-price {
+        font-size: 0.9rem;
+    }
+
+    /* Botões ocupam largura total */
+    .produto-acoes {
+        flex-direction: column;
+    }
+
+    .produto-acoes .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* -----------------------------------------------------------------
+   TABLETS (576px+)
+   ----------------------------------------------------------------- */
+@media (min-width: 576px) {
+    .page-title {
+        font-size: 1.75rem;
+    }
+
+    .card-title {
+        font-size: 1rem;
+    }
+}
+
+/* -----------------------------------------------------------------
+   DESKTOP (768px+)
+   ----------------------------------------------------------------- */
+@media (min-width: 768px) {
+    :root {
+        --header-altura: 70px;         /* Header mais alto */
+    }
+
+    .page-title {
+        font-size: 2rem;
+    }
+
+    .produto-titulo {
+        font-size: 2rem;
+    }
+
+    .produto-preco {
+        font-size: 2rem;
+    }
+}
+
+/* -----------------------------------------------------------------
+   DESKTOP GRANDE (1024px+)
+   ----------------------------------------------------------------- */
+@media (min-width: 1024px) {
+    .container {
+        padding: 0 var(--espacamento-xl);
+    }
+}
+
+
+/* =============================================================================
+   12. ACESSIBILIDADE
+   ============================================================================= */
+
+/* Respeita preferência do usuário por menos animações */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Destaque para navegação por teclado */
+:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+
+/* =============================================================================
+   IMPRESSÃO
+   ============================================================================= */
+@media print {
+    /* Esconde elementos desnecessários na impressão */
+    .header,
+    .footer,
+    .search-form,
+    .whatsapp-float {
+        display: none !important;
+    }
+
+    .main {
+        padding: 0;
+    }
+
+    /* Fundo branco para economizar tinta */
+    body {
+        background-color: #ffffff;
+        color: #000000;
+    }
+
+    .card {
+        break-inside: avoid;           /* Evita quebrar card no meio */
+        box-shadow: none;
+        border: 1px solid #ddd;
+        background-color: #ffffff;
+    }
+}
+
+
+/* =============================================================================
+   15. BOTÕES FLUTUANTES (VOLTAR E CARRINHO)
+   =============================================================================
+   Estilos para os botões fixos no topo da tela.
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   Botão Voltar (canto superior esquerdo, fixo na tela)
+   ----------------------------------------------------------------------------- */
+.btn-voltar-float {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    width: 45px;
+    height: 45px;
+    background-color: rgba(30, 30, 30, 0.9);
+    border: 1px solid var(--borda-cor);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cor-primaria);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    z-index: 1001;
+}
+
+.btn-voltar-float:hover {
+    transform: scale(1.1);
+    background-color: var(--cor-primaria);
+    color: #000;
+}
+
+/* -----------------------------------------------------------------------------
+   Botão do carrinho (canto superior direito, fixo na tela)
+   ----------------------------------------------------------------------------- */
+.carrinho-float {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    width: 50px;
+    height: 50px;
+    background-color: var(--cor-primaria);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(227, 160, 69, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    z-index: 1001;
+}
+
+.carrinho-float:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(227, 160, 69, 0.5);
+}
+
+/* Contador de itens no carrinho */
+.carrinho-contador {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 20px;
+    height: 20px;
+    background-color: var(--cor-perigo);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: bold;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+}
+
+/* -----------------------------------------------------------------------------
+   Notificação do carrinho (toast)
+   ----------------------------------------------------------------------------- */
+.carrinho-notificacao {
+    position: fixed;
+    top: 75px;                       /* Abaixo do ícone do carrinho */
+    right: 15px;
+    background-color: var(--bg-card);
+    color: var(--texto-principal);
+    padding: var(--espacamento-sm) var(--espacamento-md);
+    border-radius: var(--borda-raio);
+    border: 1px solid var(--cor-primaria);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transform: translateX(100%);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    z-index: 1001;
+    font-size: 0.9rem;
+}
+
+.carrinho-notificacao.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+/* -----------------------------------------------------------------------------
+   Página do Carrinho
+   ----------------------------------------------------------------------------- */
+
+/* Container principal do carrinho */
+.carrinho-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Lista de itens no carrinho */
+.carrinho-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacamento-md);
+}
+
+/* Item individual do carrinho */
+.carrinho-item {
+    display: flex;
+    gap: var(--espacamento-md);
+    background-color: var(--bg-card);
+    border-radius: var(--borda-raio);
+    padding: var(--espacamento-md);
+    border: 1px solid var(--bg-borda);
+}
+
+/* Imagem do produto no carrinho */
+.carrinho-item-imagem {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: var(--borda-raio);
+    flex-shrink: 0;
+}
+
+/* Placeholder de imagem */
+.carrinho-item-sem-imagem {
+    width: 80px;
+    height: 80px;
+    background-color: var(--bg-input);
+    border-radius: var(--borda-raio);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--texto-secundario);
+    flex-shrink: 0;
+}
+
+/* Info do produto no carrinho */
+.carrinho-item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.carrinho-item-nome {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--texto-principal);
+    margin: 0 0 var(--espacamento-xs) 0;
+}
+
+.carrinho-item-preco {
+    font-size: 1rem;
+    color: var(--cor-primaria);
+    font-weight: bold;
+}
+
+/* Adicionais do item no carrinho */
+.carrinho-item-adicionais {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: var(--espacamento-xs) 0;
+}
+
+.carrinho-adicional {
+    font-size: 0.8rem;
+    color: var(--texto-secundario);
+    padding-left: var(--espacamento-sm);
+}
+
+/* Controles de quantidade */
+.carrinho-item-controles {
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+    margin-top: var(--espacamento-sm);
+}
+
+.carrinho-qtd-btn {
+    width: 32px;
+    height: 32px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--bg-borda);
+    border-radius: 50%;
+    color: var(--texto-principal);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.carrinho-qtd-btn:hover {
+    background-color: var(--cor-primaria);
+    color: #000;
+}
+
+.carrinho-item-quantidade {
+    font-size: 1rem;
+    font-weight: bold;
+    min-width: 30px;
+    text-align: center;
+}
+
+/* Botão remover */
+.carrinho-remover {
+    background: none;
+    border: none;
+    color: var(--cor-perigo);
+    cursor: pointer;
+    padding: var(--espacamento-xs);
+    margin-left: auto;
+}
+
+.carrinho-remover:hover {
+    color: #ff6b6b;
+}
+
+/* Resumo do carrinho */
+.carrinho-resumo {
+    background-color: var(--bg-card);
+    border-radius: var(--borda-raio);
+    padding: var(--espacamento-lg);
+    margin-top: var(--espacamento-lg);
+    border: 1px solid var(--bg-borda);
+}
+
+.carrinho-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: var(--espacamento-md);
+}
+
+.carrinho-total-valor {
+    color: var(--cor-primaria);
+    font-size: 1.5rem;
+}
+
+/* Botões do carrinho */
+.carrinho-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacamento-sm);
+}
+
+@media (min-width: 480px) {
+    .carrinho-acoes {
+        flex-direction: row;
+    }
+}
+
+.btn-finalizar {
+    flex: 1;
+    background-color: var(--cor-whatsapp);
+    color: #fff;
+    padding: var(--espacamento-md);
+    border: none;
+    border-radius: var(--borda-raio);
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espacamento-sm);
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.btn-finalizar:hover {
+    background-color: #22c55e;
+}
+
+.btn-limpar {
+    background-color: transparent;
+    color: var(--texto-secundario);
+    padding: var(--espacamento-md);
+    border: 1px solid var(--bg-borda);
+    border-radius: var(--borda-raio);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-limpar:hover {
+    background-color: var(--cor-perigo);
+    color: #fff;
+    border-color: var(--cor-perigo);
+}
+
+/* Carrinho vazio */
+.carrinho-vazio {
+    text-align: center;
+    padding: var(--espacamento-xl) var(--espacamento-md);
+}
+
+.carrinho-vazio svg {
+    color: var(--texto-secundario);
+    margin-bottom: var(--espacamento-md);
+}
+
+.carrinho-vazio h2 {
+    color: var(--texto-principal);
+    margin-bottom: var(--espacamento-sm);
+}
+
+.carrinho-vazio p {
+    color: var(--texto-secundario);
+    margin-bottom: var(--espacamento-lg);
+}
+
+/* Botão adicionar ao carrinho (página de produto) */
+.btn-adicionar-carrinho {
+    background-color: var(--cor-primaria);
+    color: #000;
+    padding: var(--espacamento-md) var(--espacamento-lg);
+    border: none;
+    border-radius: var(--borda-raio);
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espacamento-sm);
+    transition: background-color 0.2s, transform 0.2s;
+    width: 100%;
+}
+
+.btn-adicionar-carrinho:hover {
+    background-color: var(--cor-primaria-hover);
+    transform: translateY(-2px);
+}
+
+.btn-adicionar-carrinho:active {
+    transform: translateY(0);
+}
+
+
+/* =============================================================================
+   16. BOTÃO SOBRE E PÁGINA SOBRE
+   =============================================================================
+   Estilos para o botão "Sobre Nós" no rodapé e página de informações da loja.
+   ============================================================================= */
+
+/* Container dos botões do rodapé */
+.footer-botoes {
+    display: flex;
+    gap: var(--espacamento-md);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--espacamento-md);
+}
+
+/* Botão Sobre no rodapé */
+.btn-sobre {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+    padding: var(--espacamento-sm) var(--espacamento-lg);
+    background-color: transparent;
+    color: var(--cor-primaria);
+    border: 2px solid var(--cor-primaria);
+    border-radius: var(--borda-raio);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn-sobre:hover {
+    background-color: var(--cor-primaria);
+    color: #000;
+    transform: translateY(-2px);
+}
+
+/* Página Sobre */
+.sobre-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.sobre-header {
+    text-align: center;
+    margin-bottom: var(--espacamento-xl);
+}
+
+.sobre-logo {
+    max-width: 200px;
+    height: auto;
+    margin-bottom: var(--espacamento-md);
+}
+
+.sobre-titulo {
+    font-size: 2rem;
+    color: var(--cor-primaria);
+    margin-bottom: var(--espacamento-sm);
+}
+
+.sobre-subtitulo {
+    color: var(--texto-secundario);
+    font-size: 1.1rem;
+}
+
+/* Cards de informação */
+.sobre-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacamento-lg);
+}
+
+.sobre-card {
+    background-color: var(--bg-card);
+    border-radius: var(--borda-raio);
+    padding: var(--espacamento-lg);
+    border: 1px solid var(--bg-borda);
+}
+
+.sobre-card h2 {
+    color: var(--cor-primaria);
+    font-size: 1.3rem;
+    margin-bottom: var(--espacamento-md);
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+}
+
+.sobre-card p {
+    color: var(--texto-principal);
+    line-height: 1.7;
+    margin-bottom: var(--espacamento-sm);
+}
+
+.sobre-card p:last-child {
+    margin-bottom: 0;
+}
+
+/* Informações de contato */
+.sobre-contato {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacamento-md);
+}
+
+.sobre-contato-item {
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-md);
+    color: var(--texto-principal);
+}
+
+.sobre-contato-item svg {
+    color: var(--cor-primaria);
+    flex-shrink: 0;
+}
+
+.sobre-contato-item a {
+    color: var(--cor-primaria);
+    text-decoration: none;
+}
+
+.sobre-contato-item a:hover {
+    text-decoration: underline;
+}
+
+/* Localização com mapa */
+.sobre-localizacao-mapa {
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-md);
+    flex-wrap: wrap;
+}
+
+.mapa-imagem {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: var(--borda-radius-sm);
+    border: 2px solid var(--borda-cor);
+}
+
+/* Placeholder do mapa (substituir por imagem real) */
+.mapa-placeholder {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #000000 0%, #111111 100%);
+    border-radius: var(--borda-radius-sm);
+    border: 2px solid var(--borda-cor);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cor-primaria);
+}
+
+.btn-mapa {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+    padding: var(--espacamento-sm) var(--espacamento-md);
+    background-color: var(--cor-primaria);
+    color: #000;
+    border-radius: var(--borda-radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.2s, transform 0.2s;
+    width: fit-content;
+}
+
+.btn-mapa:hover {
+    background-color: var(--cor-primaria-hover);
+    transform: translateY(-2px);
+}
+
+/* Lista de serviços (página sistema) */
+.sistema-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sistema-lista li {
+    padding: var(--espacamento-sm) 0;
+    border-bottom: 1px solid var(--bg-borda);
+    color: var(--texto-principal);
+    display: flex;
+    align-items: center;
+    gap: var(--espacamento-sm);
+}
+
+.sistema-lista li:last-child {
+    border-bottom: none;
+}
+
+.sistema-lista li::before {
+    content: "✓";
+    color: var(--cor-primaria);
+    font-weight: bold;
+}
+
+/* Logo da página Sistema */
+.sistema-logo {
+    max-width: 300px;
+    width: 100%;
+    height: auto;
+    margin: var(--espacamento-lg) auto 0 auto;
+    display: block;
+    border-radius: 20px;
+}
+
+/* =============================================================================
+   TEMA AZUL (Página Sistema)
+   =============================================================================
+   Sobrescreve as cores douradas por azul na página do sistema.
+   ============================================================================= */
+body.tema-azul .sobre-titulo {
+    color: #4A90D9;
+}
+
+body.tema-azul .sobre-card h2 {
+    color: #4A90D9;
+}
+
+body.tema-azul .sobre-card h2 svg {
+    color: #4A90D9;
+}
+
+body.tema-azul .sobre-contato-item svg {
+    color: #4A90D9;
+}
+
+body.tema-azul .sobre-contato-item a {
+    color: #4A90D9;
+}
+
+body.tema-azul .sistema-lista li::before {
+    color: #4A90D9;
+}
+
+body.tema-azul .btn-primary {
+    background-color: #4A90D9;
+    border-color: #4A90D9;
+}
+
+body.tema-azul .btn-primary:hover {
+    background-color: #6BA3E0;
+    border-color: #6BA3E0;
+}
+
+body.tema-azul .sobre-card {
+    border-color: rgba(74, 144, 217, 0.3);
+}
+
+/* Carrinho azul na página Sistema */
+body.tema-azul .carrinho-float {
+    background-color: #4A90D9;
+    box-shadow: 0 4px 12px rgba(74, 144, 217, 0.4);
+}
+
+body.tema-azul .carrinho-float:hover {
+    box-shadow: 0 6px 20px rgba(74, 144, 217, 0.5);
+}
+
+/* Responsividade */
+@media (min-width: 768px) {
+    .sobre-cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sobre-card.full-width {
+        grid-column: 1 / -1;
+    }
+}

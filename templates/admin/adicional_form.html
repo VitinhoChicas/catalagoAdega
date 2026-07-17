@@ -1,0 +1,56 @@
+<!--
+==========================================================================
+FORMULÁRIO DE ADICIONAL - Criar/Editar adicional
+==========================================================================
+Formulário para cadastrar ou editar um adicional.
+Campos: nome e preço adicional.
+==========================================================================
+-->
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{% if modo == 'novo' %}Novo Adicional{% else %}Editar Adicional{% endif %} - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if modo == 'novo' %}Novo Adicional{% else %}Editar Adicional{% endif %}</h1>
+    <p>{% if modo == 'novo' %}Adicione um novo item adicional{% else %}Edite os dados do adicional{% endif %}</p>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{% if modo == 'novo' %}/admin/adicionais/novo{% else %}/admin/adicionais/editar/{{ adicional.id }}{% endif %}">
+
+        <!-- Nome do adicional -->
+        <div class="form-group">
+            <label for="nome">Nome do Adicional *</label>
+            <input type="text" id="nome" name="nome"
+                   value="{{ adicional.nome if adicional else '' }}"
+                   placeholder="Ex: Gelo Triturado, Red Bull, Dose Extra" required>
+            <small>Nome que aparecerá para o cliente</small>
+        </div>
+
+        <!-- Preço adicional -->
+        <div class="form-group">
+            <label for="preco">Preço Adicional (R$)</label>
+            <input type="number" id="preco" name="preco" step="0.01"
+                   value="{{ adicional.preco if adicional else '0.00' }}"
+                   placeholder="0.00">
+            <small>
+                Use valor <strong>positivo</strong> para cobrar a mais (ex: 2.00)<br>
+                Use valor <strong>negativo</strong> para dar desconto (ex: -3.00)<br>
+                Use <strong>0</strong> se não alterar o preço
+            </small>
+        </div>
+
+        <!-- Botões -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                Salvar
+            </button>
+            <a href="/admin/adicionais" class="btn btn-outline">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
