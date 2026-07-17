@@ -29,6 +29,12 @@ from fastapi.middleware.gzip import GZipMiddleware
 # BaseHTTPMiddleware: base para criar middlewares customizados
 from starlette.middleware.base import BaseHTTPMiddleware
 
+# Path: para trabalhar com caminhos de arquivos
+from pathlib import Path
+
+# Diretório base do projeto (onde está o main.py)
+BASE_DIR = Path(__file__).resolve().parent
+
 # asynccontextmanager: gerencia o ciclo de vida do app (início/fim)
 from contextlib import asynccontextmanager
 
@@ -143,7 +149,7 @@ app.add_middleware(CacheMiddleware)
 # Monta a pasta "static" na URL "/static"
 # Exemplo: /static/style.css vai buscar o arquivo static/style.css
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
 # -----------------------------------------------------------------------------
@@ -152,7 +158,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # Configura a pasta onde ficam os arquivos HTML (templates)
 # Jinja2 permite usar variáveis e loops dentro do HTML
 
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 
 # -----------------------------------------------------------------------------
