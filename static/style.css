@@ -496,12 +496,12 @@ a:hover {
 .main {
     flex: 1;                           /* Ocupa todo espaço vertical disponível */
     padding: var(--espacamento-lg) 0;
+    padding-top: 70px;                 /* Espaço para não ficar atrás do botão voltar */
 }
 
 /* Seção de página */
 .page-section {
     margin-bottom: var(--espacamento-xl);
-    padding-top: 60px;  /* Espaço para não ficar atrás do botão voltar */
 }
 
 /* Título da página */
