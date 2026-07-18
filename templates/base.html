@@ -254,16 +254,20 @@
             });
         });
 
-        // =====================================================
-        // CARRINHO DE COMPRAS (localStorage)
-        // =====================================================
-        // O carrinho é armazenado no navegador do usuário
-        // Persiste mesmo fechando o navegador
+    });
+    // Fim do DOMContentLoaded
 
-        /**
-         * Objeto global que gerencia o carrinho
-         */
-        window.Carrinho = {
+    // =====================================================
+    // CARRINHO DE COMPRAS (localStorage)
+    // =====================================================
+    // O carrinho é armazenado no navegador do usuário
+    // Persiste mesmo fechando o navegador
+    // IMPORTANTE: Definido fora do DOMContentLoaded para estar disponível imediatamente
+
+    /**
+     * Objeto global que gerencia o carrinho
+     */
+    window.Carrinho = {
             // Chave do localStorage
             STORAGE_KEY: 'catalogo_carrinho',
 
@@ -448,8 +452,10 @@
             }
         };
 
-        // Atualiza o contador ao carregar a página
+    // Atualiza o contador ao carregar a página
+    document.addEventListener('DOMContentLoaded', function() {
         Carrinho.atualizarContador();
+    });
     </script>
 
 
