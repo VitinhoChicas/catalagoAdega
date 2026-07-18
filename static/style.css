@@ -501,6 +501,7 @@ a:hover {
 /* Seção de página */
 .page-section {
     margin-bottom: var(--espacamento-xl);
+    padding-top: 60px;  /* Espaço para não ficar atrás do botão voltar */
 }
 
 /* Título da página */
