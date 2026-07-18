@@ -219,7 +219,10 @@ a:hover {
 
 /* Link da logo */
 .hero-logo-link {
-    display: block;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
     transition: transform 0.3s ease;
 }
 
@@ -236,6 +239,8 @@ a:hover {
     border-radius: 16px;
     filter: drop-shadow(0 8px 24px rgba(227, 160, 69, 0.3));
     animation: logoGlow 3s ease-in-out infinite alternate;
+    margin: 0 auto;
+    display: block;
 }
 
 /* Efeito de brilho na logo */
