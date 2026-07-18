@@ -1748,7 +1748,7 @@ a:hover {
     color: #000;
     padding: var(--espacamento-md) var(--espacamento-lg);
     border: none;
-    border-radius: var(--borda-raio);
+    border-radius: 25px;
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
