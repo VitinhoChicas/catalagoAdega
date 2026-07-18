@@ -283,7 +283,7 @@ async def pagina_produto(request: Request, produto_id: int):
 
     # Busca configurações para obter o número do WhatsApp
     config = db.obter_configuracoes()
-    whatsapp = config.get("whatsapp", "")
+    whatsapp = config.get("whatsapp", "") or "5511989940598"
 
     # Renderiza a página de detalhe
     # Passa o produto e os adicionais para o template
@@ -353,7 +353,7 @@ async def pagina_carrinho(request: Request):
 
     # Busca configurações para obter o número do WhatsApp
     config = db.obter_configuracoes()
-    whatsapp = config.get("whatsapp", "")
+    whatsapp = config.get("whatsapp", "") or "5511989940598"
 
     return templates.TemplateResponse(
         "carrinho.html",
