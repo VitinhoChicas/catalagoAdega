@@ -605,18 +605,31 @@ class Database:
 
     def excluir_categoria(self, categoria_id: int):
         """
-        Apaga uma categoria do banco de dados.
-        Produtos da categoria tambem serao apagados.
+        Apaga uma categoria PERMANENTEMENTE do banco de dados.
+
+        ATENÇÃO: Esta ação não pode ser desfeita!
+        Todos os produtos vinculados a esta categoria também serão apagados.
+
+        Parâmetros:
+            categoria_id: ID da categoria a ser excluída
         """
         conexao = self._get_conexao()
         cursor = conexao.cursor()
 
-        # Primeiro apaga os produtos da categoria
+        # ---------------------------------------------------------------------
+        # PASSO 1: Apagar todos os produtos da categoria
+        # ---------------------------------------------------------------------
+        # Precisamos apagar os produtos primeiro porque eles têm uma
+        # chave estrangeira (FK) apontando para a categoria.
+        # Se tentarmos apagar a categoria primeiro, o banco dará erro.
         cursor.execute("""
             DELETE FROM produtos WHERE categoria_id = %s
         """, (categoria_id,))
 
-        # Depois apaga a categoria
+        # ---------------------------------------------------------------------
+        # PASSO 2: Apagar a categoria
+        # ---------------------------------------------------------------------
+        # Agora que não há mais produtos vinculados, podemos apagar a categoria
         cursor.execute("""
             DELETE FROM categorias WHERE id = %s
         """, (categoria_id,))
@@ -721,11 +734,20 @@ class Database:
 
     def excluir_produto(self, produto_id: int):
         """
-        Apaga um produto do banco de dados.
+        Apaga um produto PERMANENTEMENTE do banco de dados.
+
+        ATENÇÃO: Esta ação não pode ser desfeita!
+        O produto será removido completamente do sistema.
+
+        Parâmetros:
+            produto_id: ID do produto a ser excluído
         """
         conexao = self._get_conexao()
         cursor = conexao.cursor()
 
+        # Apaga o produto do banco de dados
+        # Os vínculos com adicionais (tabela produto_adicionais) serão
+        # removidos automaticamente se houver ON DELETE CASCADE configurado
         cursor.execute("""
             DELETE FROM produtos WHERE id = %s
         """, (produto_id,))
@@ -831,17 +853,31 @@ class Database:
 
     def excluir_adicional(self, adicional_id: int):
         """
-        Apaga um adicional do banco de dados.
+        Apaga um adicional PERMANENTEMENTE do banco de dados.
+
+        ATENÇÃO: Esta ação não pode ser desfeita!
+        O adicional será removido de todos os produtos que o utilizavam.
+
+        Parâmetros:
+            adicional_id: ID do adicional a ser excluído
         """
         conexao = self._get_conexao()
         cursor = conexao.cursor()
 
-        # Remove vinculos com produtos primeiro
+        # ---------------------------------------------------------------------
+        # PASSO 1: Remover vínculos com produtos
+        # ---------------------------------------------------------------------
+        # A tabela produto_adicionais guarda quais adicionais cada produto tem.
+        # Precisamos remover esses vínculos antes de apagar o adicional,
+        # caso contrário o banco dará erro de chave estrangeira.
         cursor.execute("""
             DELETE FROM produto_adicionais WHERE adicional_id = %s
         """, (adicional_id,))
 
-        # Depois apaga o adicional
+        # ---------------------------------------------------------------------
+        # PASSO 2: Apagar o adicional
+        # ---------------------------------------------------------------------
+        # Agora que não há mais produtos vinculados, podemos apagar o adicional
         cursor.execute("""
             DELETE FROM adicionais WHERE id = %s
         """, (adicional_id,))
