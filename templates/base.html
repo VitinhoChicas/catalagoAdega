@@ -453,7 +453,18 @@
         };
 
     // Atualiza o contador ao carregar a página
-    document.addEventListener('DOMContentLoaded', function() {
+    // Tenta atualizar imediatamente se o DOM já estiver pronto
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            Carrinho.atualizarContador();
+        });
+    } else {
+        // DOM já está pronto
+        Carrinho.atualizarContador();
+    }
+
+    // Também atualiza quando a página volta do cache (botão voltar)
+    window.addEventListener('pageshow', function(event) {
         Carrinho.atualizarContador();
     });
     </script>

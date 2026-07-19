@@ -113,25 +113,18 @@ app.add_middleware(GZipMiddleware, minimum_size=500)
 class CacheMiddleware(BaseHTTPMiddleware):
     """
     Middleware que adiciona cabeçalhos de cache nas respostas.
-    - Arquivos estáticos (CSS, JS): cache de 1 ano
-    - Páginas principais: cache de 5 minutos
+    - Arquivos estáticos (CSS, JS): cache de 5 minutos
+    - Páginas HTML: cache de 5 minutos
+    Assim atualizações aparecem automaticamente em até 5 minutos.
     """
 
     async def dispatch(self, request: Request, call_next):
         # Processa a requisição normalmente
         response = await call_next(request)
 
-        # Se for arquivo estático (CSS, JS, imagens da pasta /static)
-        if request.url.path.startswith("/static"):
-            # Cache de 1 ano (31536000 segundos)
-            # O navegador não vai baixar de novo por 1 ano
-            response.headers["Cache-Control"] = "public, max-age=31536000"
-
-        # Se for página inicial ou categorias
-        elif request.url.path in ["/", "/categorias"]:
-            # Cache de 5 minutos (300 segundos)
-            # Permite que atualizações apareçam relativamente rápido
-            response.headers["Cache-Control"] = "public, max-age=300"
+        # Cache de 5 minutos para tudo (300 segundos)
+        # Navegador busca atualizações automaticamente a cada 5 min
+        response.headers["Cache-Control"] = "public, max-age=300"
 
         return response
 
