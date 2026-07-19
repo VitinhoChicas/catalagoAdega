@@ -19,8 +19,10 @@ from itsdangerous import URLSafeTimedSerializer
 # CONFIGURACAO DE SEGURANCA
 # -----------------------------------------------------------------------------
 
-# Chave secreta para assinar cookies (gerada automaticamente se nao existir)
-SECRET_KEY = os.getenv("SECRET_KEY", secrets.token_hex(32))
+# Chave secreta para assinar cookies
+# IMPORTANTE: No Railway, defina a variavel SECRET_KEY nas variaveis de ambiente
+# Se nao definir, uma chave fixa sera usada (menos seguro, mas funciona)
+SECRET_KEY = os.getenv("SECRET_KEY", "adegadochefin2024defaultkey123456")
 
 # Senha do admin (padrao: admin123 - MUDE ISSO!)
 # Voce pode mudar no arquivo .env: ADMIN_PASSWORD=suasenha
@@ -123,7 +125,7 @@ def login_response(redirect_url: str = "/admin") -> RedirectResponse:
         value=create_session_token(),
         max_age=SESSION_EXPIRY,
         httponly=True,      # JavaScript nao pode acessar (seguranca)
-        samesite="strict"   # Protege contra CSRF
+        samesite="lax"      # Permite navegacao normal entre paginas
     )
 
     return response
