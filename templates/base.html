@@ -177,8 +177,42 @@
         document.addEventListener('DOMContentLoaded', function() {
 
             // =====================================================
-            // LAZY LOADING DE IMAGENS
+            // PASSO 1: ADICIONAR EVENT LISTENERS ÀS IMAGENS
             // =====================================================
+            // IMPORTANTE: Adicionar listeners ANTES de copiar data-src
+            // para não perder o evento de carregamento
+
+            document.querySelectorAll('img').forEach(img => {
+                // Quando a imagem terminar de carregar
+                img.addEventListener('load', function() {
+                    // Adiciona classe "loaded" (CSS faz a imagem aparecer)
+                    this.classList.add('loaded');
+                    // Remove o skeleton (placeholder cinza)
+                    const skeleton = this.parentElement.querySelector('.skeleton');
+                    if (skeleton) skeleton.remove();
+                });
+
+                // Se der erro ao carregar a imagem
+                img.addEventListener('error', function() {
+                    // Usa a imagem padrão "sem imagem"
+                    this.src = '{{ url_for("static", path="no-image.svg") }}';
+                    this.classList.add('loaded');
+                });
+
+                // Se a imagem já estava carregada (cache), marca como loaded
+                // img.complete = true se já terminou de carregar
+                // img.naturalHeight > 0 = confirmação de que carregou com sucesso
+                if (img.complete && img.naturalHeight > 0) {
+                    img.classList.add('loaded');
+                    const skeleton = img.parentElement.querySelector('.skeleton');
+                    if (skeleton) skeleton.remove();
+                }
+            });
+
+            // =====================================================
+            // PASSO 2: LAZY LOADING DE IMAGENS
+            // =====================================================
+            // Agora que os listeners estão prontos, podemos carregar
 
             // Verifica se o navegador suporta lazy loading nativo
             // Navegadores modernos (Chrome 77+, Firefox 75+) suportam
@@ -217,29 +251,6 @@
                     imageObserver.observe(img);
                 });
             }
-
-            // =====================================================
-            // REMOVE SKELETON QUANDO IMAGEM CARREGA
-            // =====================================================
-            // Skeleton é o placeholder animado cinza
-
-            document.querySelectorAll('img').forEach(img => {
-                // Quando a imagem terminar de carregar
-                img.addEventListener('load', function() {
-                    // Adiciona classe "loaded" (CSS faz a imagem aparecer)
-                    this.classList.add('loaded');
-                    // Remove o skeleton (placeholder cinza)
-                    const skeleton = this.parentElement.querySelector('.skeleton');
-                    if (skeleton) skeleton.remove();
-                });
-
-                // Se der erro ao carregar a imagem
-                img.addEventListener('error', function() {
-                    // Usa a imagem padrão "sem imagem"
-                    this.src = '{{ url_for("static", path="no-image.svg") }}';
-                    this.classList.add('loaded');
-                });
-            });
         });
 
         // =====================================================
