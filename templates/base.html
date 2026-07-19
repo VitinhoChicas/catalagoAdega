@@ -199,10 +199,10 @@
                     this.classList.add('loaded');
                 });
 
-                // Se a imagem já estava carregada (cache), marca como loaded
-                // img.complete = true se já terminou de carregar
-                // img.naturalHeight > 0 = confirmação de que carregou com sucesso
-                if (img.complete && img.naturalHeight > 0) {
+                // Se a imagem NÃO usa lazy loading (não tem data-src)
+                // E já está carregada (cache), marca como loaded imediatamente
+                // Imagens com data-src vão disparar o evento load quando copiarmos data-src para src
+                if (!img.dataset.src && img.complete && img.naturalHeight > 0) {
                     img.classList.add('loaded');
                     const skeleton = img.parentElement.querySelector('.skeleton');
                     if (skeleton) skeleton.remove();
@@ -221,6 +221,16 @@
                 const images = document.querySelectorAll('img[data-src]');
                 images.forEach(img => {
                     img.src = img.dataset.src;
+
+                    // Se a imagem já está em cache, pode já estar complete
+                    // Nesse caso, o evento load pode não disparar, então verificamos manualmente
+                    setTimeout(() => {
+                        if (img.complete && img.naturalHeight > 0 && !img.classList.contains('loaded')) {
+                            img.classList.add('loaded');
+                            const skeleton = img.parentElement.querySelector('.skeleton');
+                            if (skeleton) skeleton.remove();
+                        }
+                    }, 100);
                 });
             } else {
                 // Navegador antigo - usamos Intersection Observer como fallback
