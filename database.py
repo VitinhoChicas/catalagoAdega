@@ -605,13 +605,20 @@ class Database:
 
     def excluir_categoria(self, categoria_id: int):
         """
-        Desativa uma categoria (nao apaga do banco).
+        Apaga uma categoria do banco de dados.
+        Produtos da categoria tambem serao apagados.
         """
         conexao = self._get_conexao()
         cursor = conexao.cursor()
 
+        # Primeiro apaga os produtos da categoria
         cursor.execute("""
-            UPDATE categorias SET ativo = FALSE WHERE id = %s
+            DELETE FROM produtos WHERE categoria_id = %s
+        """, (categoria_id,))
+
+        # Depois apaga a categoria
+        cursor.execute("""
+            DELETE FROM categorias WHERE id = %s
         """, (categoria_id,))
 
         conexao.commit()
@@ -714,13 +721,13 @@ class Database:
 
     def excluir_produto(self, produto_id: int):
         """
-        Desativa um produto (nao apaga do banco).
+        Apaga um produto do banco de dados.
         """
         conexao = self._get_conexao()
         cursor = conexao.cursor()
 
         cursor.execute("""
-            UPDATE produtos SET ativo = FALSE WHERE id = %s
+            DELETE FROM produtos WHERE id = %s
         """, (produto_id,))
 
         conexao.commit()
@@ -824,13 +831,19 @@ class Database:
 
     def excluir_adicional(self, adicional_id: int):
         """
-        Desativa um adicional (não apaga do banco).
+        Apaga um adicional do banco de dados.
         """
         conexao = self._get_conexao()
         cursor = conexao.cursor()
 
+        # Remove vinculos com produtos primeiro
         cursor.execute("""
-            UPDATE adicionais SET ativo = FALSE WHERE id = %s
+            DELETE FROM produto_adicionais WHERE adicional_id = %s
+        """, (adicional_id,))
+
+        # Depois apaga o adicional
+        cursor.execute("""
+            DELETE FROM adicionais WHERE id = %s
         """, (adicional_id,))
 
         conexao.commit()
