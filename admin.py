@@ -388,6 +388,11 @@ async def upload_imagem(request: Request, imagem: UploadFile = File(...)):
     """
     Faz upload de uma imagem para o ImgBB.
     Retorna a URL da imagem hospedada.
+
+    A imagem é comprimida antes do upload para:
+    - Máximo 1200px de largura (mantém proporção)
+    - Qualidade 80% (JPEG)
+    - Isso deixa o upload MUITO mais rápido
     """
     redirect = check_admin(request)
     if redirect:
@@ -401,12 +406,40 @@ async def upload_imagem(request: Request, imagem: UploadFile = File(...)):
         )
 
     try:
-        # Le o conteudo da imagem
+        # =====================================================================
+        # PASSO 1: Ler e comprimir a imagem
+        # =====================================================================
+        from PIL import Image
+        import io
+        import base64
+
+        # Lê o conteúdo da imagem
         conteudo = await imagem.read()
 
-        # Converte para base64
-        import base64
-        imagem_base64 = base64.b64encode(conteudo).decode("utf-8")
+        # Abre a imagem com Pillow
+        img = Image.open(io.BytesIO(conteudo))
+
+        # Converte para RGB se necessário (PNG com transparência, etc)
+        if img.mode in ('RGBA', 'P'):
+            img = img.convert('RGB')
+
+        # Redimensiona se for maior que 1200px de largura
+        largura_max = 1200
+        if img.width > largura_max:
+            # Calcula a proporção para manter o aspecto
+            proporcao = largura_max / img.width
+            nova_altura = int(img.height * proporcao)
+            img = img.resize((largura_max, nova_altura), Image.LANCZOS)
+
+        # Salva em memória com compressão JPEG 80%
+        buffer = io.BytesIO()
+        img.save(buffer, format='JPEG', quality=80, optimize=True)
+        conteudo_comprimido = buffer.getvalue()
+
+        # =====================================================================
+        # PASSO 2: Converter para base64 e enviar para ImgBB
+        # =====================================================================
+        imagem_base64 = base64.b64encode(conteudo_comprimido).decode("utf-8")
 
         # Envia para o ImgBB
         async with httpx.AsyncClient() as client:
